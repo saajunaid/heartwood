@@ -460,7 +460,9 @@ const NAIP_CREDIT='Imagery: USGS The National Map / USDA NAIP (public domain)';
 const aerOf=j=>j&&j.img?j.img:AER;
 const treesOf=j=>j&&j.img?(j.det||[]):TREES;
 let LMAP=null,LOVER=null;
-function exportURL(b,w,h){return `${NAIP_EXPORT}?bbox=${b.join(',')}&bboxSR=3857&imageSR=3857&size=${w},${h}&format=jpg&f=image`}
+function exportURL(b,w,h,bands){return `${NAIP_EXPORT}?bbox=${b.join(',')}&bboxSR=3857&imageSR=3857&size=${w},${h}&format=jpg&f=image${bands?'&bandIds='+bands:''}`}
+const NIR={}; // near-infrared band per job, kept in memory only (re-fetched after a reload)
+async function fetchNIR(j){if(NIR[j.id])return NIR[j.id];try{const r=await fetch(exportURL(j.geo.bbox,1200,780,'3'));if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());NIR[j.id]=u;return u}catch(e){return null}}
 function vFind(j){
  return `${stepper()}<div class="head"><div><h1>${esc(j.client)}</h1><div class="sub">${j.id} · Find the property on the aerial map</div></div><span class="tag t-draft">draft</span></div>
  <div class="card" style="padding:14px">
@@ -487,49 +489,78 @@ function initLive(){
 }
 async function geocode(q){
  const tries=[`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q=${encodeURIComponent(q)}`];
- for(const u of tries){try{const r=await fetch(u,{headers:{'Accept':'application/json'}});const d=await r.json();if(d&&d[0])return[+d[0].lat,+d[0].lon]}catch(e){}}
- return null;
+ let down=false;for(const u of tries){try{const r=await fetch(u,{headers:{'Accept':'application/json'}});const d=await r.json();if(d&&d[0])return[+d[0].lat,+d[0].lon]}catch(e){down=true}}
+ return down?'down':null;
 }
 async function findAddr(q){
  S.fq=q;if(!LMAP){toast('Map not loaded');return}
  toast('Searching…');const ll=await geocode(q);
+ if(ll==='down'){toast('Address search is not answering. Pan and zoom the map to the property instead.');return}
  if(!ll){toast('Address not found. Try adding city and state.');return}
  LMAP.setView(ll,20);toast('Found it. Frame the lot, then tap "Use this view".');
 }
 async function capture(){
  const j=job();if(!LMAP||!j)return;
  const ctr=LMAP.getCenter(),cp=L.CRS.EPSG3857.project(ctr),b=LMAP.getBounds(),sw=L.CRS.EPSG3857.project(b.getSouthWest()),ne=L.CRS.EPSG3857.project(b.getNorthEast());
- let wm=ne.x-sw.x;wm=Math.min(wm,(ne.y-sw.y)*1200/780);const hm=wm*780/1200;
+ let wm=ne.x-sw.x;wm=Math.min(wm,(ne.y-sw.y)*1200/780);const k=1/Math.cos(ctr.lat*Math.PI/180);wm=Math.max(90*k,Math.min(250*k,wm)); /* 90–250 m of ground: a phone screen alone frames too little for the tree finder */const hm=wm*780/1200;
  const bb=[cp.x-wm/2,cp.y-hm/2,cp.x+wm/2,cp.y+hm/2];const url=exportURL(bb,1200,780);
  const mpp=wm/1200*Math.cos(ctr.lat*Math.PI/180); // ground metres per image pixel
  toast('Capturing aerial…');
  let img=url,canRead=false;
  try{const r=await fetch(url);if(!r.ok)throw 0;const bl=await r.blob();img=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(bl)});canRead=true}catch(e){}
- j.img=img;j.canRead=canRead;j.mpp=mpp;j.geo={lat:ctr.lat,lon:ctr.lng,bbox:bb};j.det=[];S.ai=null;S.zoom=1;S.zc=null;
+ j.img=img;j.canRead=canRead;j.mpp=mpp;j.geo={lat:ctr.lat,lon:ctr.lng,bbox:bb};j.det=[];S.ai=null;S.zoom=1;S.zc=null;delete NIR[j.id];if(canRead)fetchNIR(j);
  if(LMAP){LMAP.remove();LMAP=null;LOVER=null}
  try{save()}catch(e){}render(true);toast(canRead?'Aerial captured. Try "Find trees with AI".':'Aerial captured. AI needs the image server to allow reading; pin trees by tapping.');
 }
+// Tree finder: NAIP near-infrared makes leaves bright (NDVI separates plants from roofs, roads and water);
+// crowns are rough textured, lawns are smooth; each sunlit crown top is a local maximum.
+function detectCrowns(rgb,nir,W,H,mpp){
+ const N=W*H,L=new Float32Array(N),V=new Float32Array(N);
+ for(let p=0,i=0;p<N;p++,i+=4){const r=rgb[i],g=rgb[i+1],b=rgb[i+2];L[p]=(r+g+b)/3;
+  if(nir){const n=nir[i];V[p]=(n-r)/(n+r+1)}else V[p]=(2*g-r-b)/(2*g+r+b+1)}
+ // box mean via integral image
+ const mean=(src,rad)=>{const I=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let row=0;for(let x=0;x<W;x++){row+=src[y*W+x];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+row}}
+  const o=new Float32Array(N);for(let y=0;y<H;y++){const y0=Math.max(0,y-rad),y1=Math.min(H,y+rad+1);for(let x=0;x<W;x++){const x0=Math.max(0,x-rad),x1=Math.min(W,x+rad+1);o[y*W+x]=(I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0])/((x1-x0)*(y1-y0))}}return o};
+ const otsu=(arr,lo,hi)=>{const B=64,h=new Float64Array(B);let n=0;for(const v of arr){const k=Math.max(0,Math.min(B-1,Math.floor((v-lo)/(hi-lo)*B)));h[k]++;n++}
+  let sum=0;for(let k=0;k<B;k++)sum+=k*h[k];let wB=0,sB=0,best=0,bk=B/2;for(let k=0;k<B;k++){wB+=h[k];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=k*h[k];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>best){best=v;bk=k}}return lo+(bk+.5)*(hi-lo)/B};
+ const m1=Math.max(1,Math.round(.6/mpp));
+ const Vs=mean(V,m1);
+ // vegetation: NDVI above an adaptive cut (never below a floor)
+ const samp=[];for(let p=0;p<N;p+=5)samp.push(Vs[p]);
+ const vcut=Math.max(nir?.12:.05,otsu(samp,-1,1));
+ // texture: local std of brightness over ~1.5 m; crowns are rough, lawns are smooth
+ const tr=Math.max(2,Math.round(1.5/mpp)),mL=mean(L,tr),L2=new Float32Array(N);for(let p=0;p<N;p++)L2[p]=L[p]*L[p];const mL2=mean(L2,tr);
+ const tex=new Float32Array(N);for(let p=0;p<N;p++)tex[p]=Math.sqrt(Math.max(0,mL2[p]-mL[p]*mL[p]));
+ const vt=[];for(let p=0;p<N;p+=5)if(Vs[p]>vcut)vt.push(tex[p]);
+ if(vt.length<200)return{crowns:[],mask:null};
+ vt.sort((a,b)=>a-b);const tcut=Math.max(6,Math.min(14,vt[Math.floor(vt.length*.25)]));
+ let m=new Float32Array(N);for(let p=0;p<N;p++)m[p]=Vs[p]>vcut&&tex[p]>tcut?1:0;
+ // clean: majority filter over ~1 m, drop thin bits
+ m=mean(m,Math.max(2,Math.round(1/mpp)));const mask=new Uint8Array(N);for(let p=0;p<N;p++)mask[p]=m[p]>.5?1:0;
+ // crown tops: local maxima of smoothed NIR*mask (sunlit crown tops are brightest), window ~ minimum crown radius
+ const src=new Float32Array(N);for(let p=0;p<N;p++)src[p]=mask[p]?(nir?nir[p*4]:L[p])+20*Vs[p]:0;
+ const sm=mean(mean(src,Math.max(2,Math.round(1.2/mpp))),Math.max(2,Math.round(1.2/mpp)));
+ const R=Math.max(4,Math.round(3.2/mpp)),cand=[];
+ const step=Math.max(1,Math.round(R/6));
+ for(let y=R;y<H-R;y+=step)for(let x=R;x<W-R;x+=step){const p=y*W+x;if(!mask[p])continue;const v=sm[p];let isMax=true;
+  for(let dy=-R;dy<=R&&isMax;dy+=step)for(let dx=-R;dx<=R;dx+=step){if(dx*dx+dy*dy>R*R)continue;if(sm[(y+dy)*W+x+dx]>v){isMax=false;break}}
+  if(isMax)cand.push([x,y,v])}
+ cand.sort((a,b)=>b[2]-a[2]);const seeds=[];for(const c of cand){if(!seeds.some(s=>Math.hypot(s[0]-c[0],s[1]-c[1])<R))seeds.push(c)}
+ // crowns: assign mask pixels to nearest seed (within 12 m), radius from area
+ const area=new Float64Array(seeds.length),maxD=12/mpp;
+ for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){if(!mask[y*W+x])continue;let bi=-1,bd=maxD*maxD;for(let i=0;i<seeds.length;i++){const d=(seeds[i][0]-x)**2+(seeds[i][1]-y)**2;if(d<bd){bd=d;bi=i}}if(bi>=0)area[bi]+=4}
+ const crowns=[];seeds.forEach((s,i)=>{const r=Math.sqrt(area[i]/Math.PI),rm=r*mpp;if(rm<1.6)return;crowns.push({x:s[0],y:s[1],r:Math.round(r),rm})});
+ return{crowns,mask};
+}
 function detectCanopy(j){
- return new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{
-  const W=1200,H=780,cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');cx.drawImage(im,0,0,W,H);
-  const d=cx.getImageData(0,0,W,H).data,N=W*H,veg=new Uint8Array(N),br=new Float32Array(N),vb=[];
-  for(let i=0,p=0;i<d.length;i+=4,p++){const r=d[i],g=d[i+1],b=d[i+2];br[p]=(r+g+b)/3;if(2*g-r-b>14&&g>r){veg[p]=1;if(p%7===0)vb.push(br[p])}}
-  if(vb.length<300){res([]);return}
-  vb.sort((a,b)=>a-b);const cut=vb[Math.floor(vb.length/2)]*.75; // canopy = clearly darker than the typical green (lawn)
-  const box=(src,rad,fn)=>{const I=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let row=0;for(let x=0;x<W;x++){row+=src[y*W+x];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+row}}
-   const out=new Uint8Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const x0=Math.max(0,x-rad),x1=Math.min(W,x+rad+1),y0=Math.max(0,y-rad),y1=Math.min(H,y+rad+1);const s=I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0];out[y*W+x]=fn(s,(x1-x0)*(y1-y0))?1:0}return out};
-  let m=new Uint8Array(N);for(let p=0;p<N;p++)m[p]=veg[p]&&br[p]<cut?1:0;
-  m=box(m,7,(s,n)=>s>n*.5);m=box(m,2,(s,n)=>s===n);m=box(m,2,(s)=>s>0);
-  const mpp=j.mpp||.3,seen=new Uint8Array(N),out=[],minPx=Math.max(150,Math.round(6/(mpp*mpp)));
-  for(let s0=0;s0<N;s0++){if(!m[s0]||seen[s0])continue;const q=[s0],pts=[];seen[s0]=1;
-   while(q.length){const k=q.pop();pts.push(k);const x=k%W,y=(k/W)|0;if(x>0&&m[k-1]&&!seen[k-1]){seen[k-1]=1;q.push(k-1)}if(x<W-1&&m[k+1]&&!seen[k+1]){seen[k+1]=1;q.push(k+1)}if(y>0&&m[k-W]&&!seen[k-W]){seen[k-W]=1;q.push(k-W)}if(y<H-1&&m[k+W]&&!seen[k+W]){seen[k+W]=1;q.push(k+W)}}
-   if(pts.length<minPx)continue;
-   const area=pts.length*mpp*mpp,k=Math.max(1,Math.min(4,Math.round(area/260)));
-   let cs=Array.from({length:k},(_,i)=>{const p=pts[Math.floor((i+.5)*pts.length/k)];return[p%W,(p/W)|0,0]});
-   for(let it=0;it<6;it++){const acc=cs.map(()=>[0,0,0]);for(let n=0;n<pts.length;n+=3){const p=pts[n],x=p%W,y=(p/W)|0;let bi=0,bd=1e12;for(let i=0;i<cs.length;i++){const dd=(cs[i][0]-x)**2+(cs[i][1]-y)**2;if(dd<bd){bd=dd;bi=i}}acc[bi][0]+=x;acc[bi][1]+=y;acc[bi][2]++}cs=acc.filter(a=>a[2]).map(a=>[a[0]/a[2],a[1]/a[2],a[2]*3])}
-   for(const c of cs){const rpx=Math.sqrt(c[2]/Math.PI),crownFt=2*rpx*mpp*3.281,dbh=Math.max(4,Math.min(60,Math.round(crownFt/1.7)));
-    out.push({x:Math.round(c[0]),y:Math.round(c[1]),r:Math.round(rpx),dbh,ht:Math.min(95,Math.round(18+dbh*1.3)),species:'Unknown',conf:Math.max(55,Math.min(90,Math.round(55+Math.sqrt(c[2])/4)))})}}
-  out.sort((a,b)=>b.r-a.r);const keep=[];for(const o of out){if(!keep.some(k=>Math.hypot(k.x-o.x,k.y-o.y)<.7*(k.r+o.r)))keep.push(o)}out.length=0;out.push(...keep);res(out.slice(0,15).map((g,i)=>({...g,id:100+i})))}catch(e){rej(e)}};im.onerror=rej;im.src=j.img})
+ const ld=src=>new Promise((res,rej)=>{if(!src){res(null);return}const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>src===j.img?rej():res(null);im.src=src});
+ return Promise.all([ld(j.img),fetchNIR(j).then(ld)]).then(([im,ni])=>{
+  const W=1200,H=780,cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});
+  let nir=null;if(ni){cx.drawImage(ni,0,0,W,H);nir=cx.getImageData(0,0,W,H).data}
+  cx.drawImage(im,0,0,W,H);const rgb=cx.getImageData(0,0,W,H).data,mpp=j.mpp||.3;
+  const {crowns}=detectCrowns(rgb,nir,W,H,mpp);
+  return crowns.sort((a,b)=>b.rm-a.rm).slice(0,30).map((c,i)=>{const rm=Math.min(c.rm,9),crownFt=2*rm*3.281,dbh=Math.max(4,Math.min(60,Math.round(crownFt/1.7)));
+   return {x:c.x,y:c.y,r:Math.round(rm/mpp),dbh,ht:Math.min(95,Math.round(18+dbh*1.3)),species:'Unknown',conf:Math.min(92,Math.round((nir?62:52)+rm*3)),id:100+i}})});
 }
 
 // ---------- live estimate map: geolocated pins on real imagery ----------
@@ -544,8 +575,8 @@ function initEstMap(j){
  const draft=j.status==='draft',B=bbLL(j),ord=[...fresh];
  EMAP=L.map(el,{zoomControl:false,maxZoom:21,zoomSnap:.25,attributionControl:true});
  if(S.ez&&S.ez.job===j.id)EMAP.setView(S.ez.c,S.ez.z);else EMAP.fitBounds(B);
- L.tileLayer(NAIP_TILES,{maxNativeZoom:16,maxZoom:21,attribution:'USGS / USDA NAIP'}).addTo(EMAP);
  L.imageOverlay(j.img,B,{interactive:false}).addTo(EMAP);
+ EMAP.setMinZoom(EMAP.getBoundsZoom(B,false));EMAP.setMaxBounds(B.pad(.02));
  L.control.scale({imperial:true,metric:false,position:'bottomleft'}).addTo(EMAP);
  let filled=false;j.trees.forEach(t=>{if(t.lat==null){[t.lat,t.lng]=toLL(j,t.x,t.y);filled=true}});if(filled)save();
  j.trees.forEach((t,i)=>{
@@ -556,7 +587,7 @@ function initEstMap(j){
  });
  if(draft&&S.ai&&S.ai.job===j.id)S.ai.list.forEach((g,n)=>{const[la,ln]=toLL(j,g.x,g.y);
   const c=L.circle([la,ln],{radius:Math.max(1.5,g.r*(j.mpp||.3)),color:'#D4EE3A',weight:3,dashArray:'8 6',fillOpacity:.08}).addTo(EMAP);
-  c.bindTooltip(`${g.species} · ${g.conf}%`,{permanent:true,direction:'top',className:'gtip'});
+  c.bindTooltip(`${g.species} · ${g.conf}%`,{permanent:S.ai.list.length<=8,direction:'top',className:'gtip'});
   c.on('click',e=>{L.DomEvent.stopPropagation(e);S.ai.list.splice(n,1);treeSheet(null,g.x,g.y,{species:g.species,dbh:g.dbh,height:g.ht,ai:true,lat:la,lng:ln})})});
  if(draft)EMAP.on('click',e=>{const{lat,lng}=e.latlng;const[x,y]=toXY(j,lat,lng);const near=treesOf(j).find(g=>Math.hypot(g.x-x,g.y-y)<g.r);
   treeSheet(null,x,y,Object.assign({lat,lng},near?{species:near.species,dbh:near.dbh,height:near.ht}:{}))});
