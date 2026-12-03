@@ -12,4 +12,11 @@ Read `SPEC.md` before any work. It is the source of truth for scope, flows, data
 - No secrets in the repo. Use Secret Manager, and Workload Identity Federation for CI.
 
 ## Layout
-See SPEC.md §9.
+See SPEC.md §9. Until the app scaffold exists, the repo holds:
+- `docs/index.html`: the investor demo (GitHub Pages). Generated; never edit by hand.
+- `demo-src/template.html`: the demo source. Edit this, then run `python demo-src/build.py`.
+
+## Demo rules
+- Aerial imagery: USGS NAIP only (public domain). Never Google or Esri tiles: their terms forbid offline use and image analysis.
+- Address search: OpenStreetMap Nominatim, max 1 request per second, credit shown on screen.
+- The demo must keep working with no network (the "demo property" fallback) and at 390px width.

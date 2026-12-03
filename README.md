@@ -1,9 +1,31 @@
 # Heartwood
 
-Field-first business software for small US tree care companies: estimate on a map, work offline, get paid on site.
+Field-first business software for small US tree care companies: estimate on a real aerial map, work offline in the canopy, get paid on site.
 
-- **Spec:** [SPEC.md](SPEC.md)
-- **Clickable prototype:** [demo/index.html](demo/index.html) (open in a browser; no build step)
-- **Status:** pre-MVP
+**Status:** pre-MVP. A clickable demo exists; the production app is specified but not yet built.
 
-Heartwood is a working name.
+## What's here
+
+| Path | What it is |
+|---|---|
+| [SPEC.md](SPEC.md) | MVP specification: scope, flows with acceptance criteria, data model, GCP architecture, 12-week plan |
+| [CLAUDE.md](CLAUDE.md) | Rules for Claude Code when building the app |
+| [docs/index.html](docs/index.html) | The demo, a single-file web page served by GitHub Pages |
+| [demo-src/](demo-src/) | Demo source: `template.html` (the whole app), `build.py`, the fallback aerial generator |
+
+## The demo
+
+Live at **https://saajunaid.github.io/heartwood/** once GitHub Pages is on (Settings → Pages → Deploy from a branch → `main` / `/docs`).
+
+- Start a new estimate from **Leads**, search any US address and capture real **USGS NAIP** aerial imagery (public domain).
+- **Find trees with AI** runs a simple canopy detector in the browser on that image. It is a prototype: it confuses hedges and dark shrubs with trees and can't tell species. The product version will use a trained model.
+- Everything else (proposals, schedule, crew app, invoices, reports) runs on sample data in the browser. Nothing is sent to a server except the address search (OpenStreetMap Nominatim) and imagery requests (USGS).
+- **Use the demo property** works with no network.
+
+Edit the demo: change `demo-src/template.html`, then run `python demo-src/build.py`.
+
+## Related (outside the repo)
+
+- Investor deck: Claude artifact "Heartwood — Investor Deck". Download it as PowerPoint or PDF from the artifact page.
+
+Heartwood is a working name; trademark search pending.
