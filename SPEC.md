@@ -147,7 +147,7 @@ Auth: Identity Platform (Firebase Auth) → JWT → FastAPI + PowerSync
 | Frontend | React 19, Vite, TanStack Router + Query, shadcn/ui, Tailwind | Your standard template |
 | Native shell | Capacitor 7 | One codebase → App Store/Play; native camera, background geolocation, push |
 | Offline sync | **PowerSync** (managed or self-hosted on Cloud Run) | Postgres-backed local-first sync; don't build your own. Check its Capacitor/SQLite support in week 1. Fallback: ElectricSQL |
-| Maps | MapLibre GL JS + licensed satellite tiles (Mapbox Satellite or Google Map Tiles API) | Check tile licence terms for offline caching. Cost is per load, so cache properties |
+| Maps | MapLibre GL JS. Base imagery: **USGS NAIP** (public domain, 0.6–1 m, leaf-on), cached per property for offline use and AI tree detection. Optional sharper layer later from a paid aerial provider whose licence allows offline use and analysis | **Do not use Google Map Tiles for this product:** its policy bans offline use and object detection, which are two of our differentiators. Esri World Imagery only allows offline use via Esri software |
 | API | FastAPI (Python 3.12), SQLAlchemy 2, Alembic, Pydantic v2 | Your stack |
 | DB | Cloud SQL for PostgreSQL 16 + PostGIS | Replaces SQL Server: geospatial support and no licence cost |
 | Files | Cloud Storage, signed upload URLs from the client | Photos never pass through the API |
@@ -211,7 +211,7 @@ chipper/
 | 1 | Team has no tree-care experience | Paid arborist advisor (equity); ride-alongs in week 0; partners approve the species list and the work types |
 | 2 | Offline sync on Capacitor/iOS is the hardest technical part | Spike in weeks 1–2 before building features on it; fallback is ElectricSQL or a simple outbox queue |
 | 3 | Treezi and Tree Life 360 already target small crews | Interview partners on why they didn't pick those; win on offline, payments and crew UX |
-| 4 | Satellite tile licensing and cost | Pick a provider in week 1, cache per property, budget per estimate |
+| 4 | NAIP is only 0.6–1 m and refreshed every few years: fine for mature canopies, weak for small trees | Test AI tree detection on design partners' properties in week 1; price a sharper paid aerial layer if needed |
 | 5 | Payments economics | Model Stripe Connect fees vs platform fee before setting the price |
 | 6 | Name "Heartwood" not yet trademark-checked (no tree-care software found using it) | USPTO search before buying a domain or filing |
 | 7 | Which state first? | Default Florida (storm demand, leads). Confirm with partners |
