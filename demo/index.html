@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Chipper — Demo</title>
+<title>Heartwood — Demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23D4EE3A%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2211%22 fill=%22none%22 stroke=%22%2317150F%22 stroke-width=%222.2%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226.5%22 fill=%22none%22 stroke=%22%2317150F%22 stroke-width=%222%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%222%22 fill=%22%2317150F%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -233,7 +234,7 @@ table.t{width:100%;border-collapse:collapse;margin-top:14px}
 .cols .c span{position:absolute;bottom:-22px;font-size:12px;color:var(--muted)}
 .cols .c em{font-style:normal;font-size:11.5px;font-weight:700;margin-bottom:4px;opacity:0;transition:opacity .4s .6s}
 .grown .cols .c em{opacity:1}
-.hb{display:grid;grid-template-columns:120px minmax(0,1fr) 56px;gap:10px;align-items:center;margin-top:10px;font-size:14px}
+.hb{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:10px;font-size:14px}
 .hb .tr{height:14px;background:var(--paper2);border-radius:8px;overflow:hidden}
 .hb .tr i{display:block;height:100%;width:0;border-radius:8px;background:var(--bark);transition:width .9s cubic-bezier(.2,.8,.2,1)}
 .hb .tr i.v{background:var(--vis2)}.hb .tr i.s{background:var(--safe)}
@@ -245,6 +246,11 @@ table.t{width:100%;border-collapse:collapse;margin-top:14px}
 .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);padding:4px;border-radius:14px}
 .tabs button{padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px;min-height:38px}
 .tabs button.on{background:var(--bark);color:#fff}
+.rb{display:grid;grid-template-columns:400px minmax(0,1fr);gap:16px;align-items:start}
+.scroll{overflow-x:auto}
+.split.l2{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.split.inv{grid-template-columns:300px minmax(0,1fr)}
+.hbsub{margin:2px 0 0 130px;font-size:12.5px;color:var(--muted)}
 .note{font-size:12.5px;color:var(--muted);margin-top:14px}
 /* guide */
 .ghero{display:grid;grid-template-columns:1fr 1.1fr;gap:20px;background:var(--bark);color:#EFEADC;border-radius:28px;padding:30px;margin-bottom:18px;align-items:center}
@@ -274,7 +280,7 @@ details.faq p{margin:0 0 14px;color:var(--muted)}
 .stepper span{font-size:12.5px;padding:5px 11px;border-radius:20px;background:var(--paper2);color:var(--muted);font-weight:600;transition:all .3s}
 .stepper span.done{background:#E4F0D8;color:var(--leaf)}
 .stepper span.cur{background:var(--bark);color:var(--vis)}
-@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.river{grid-template-columns:repeat(2,minmax(0,1fr))}.est{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.c4,.c3{grid-column:span 6}.c8{grid-column:span 12}.ghero{grid-template-columns:1fr}.split{grid-template-columns:1fr}}
+@media(max-width:1100px){.rb,.split.l2,.split.inv{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.river{grid-template-columns:repeat(2,minmax(0,1fr))}.est{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.c4,.c3{grid-column:span 6}.c8{grid-column:span 12}.ghero{grid-template-columns:1fr}.split{grid-template-columns:1fr}}
 @media(max-width:820px){
  .rail{position:fixed;left:0;top:0;bottom:0;transform:translateX(-105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);width:268px!important;box-shadow:0 0 40px rgba(0,0,0,.4)}
  .rail.open{transform:none}
@@ -293,7 +299,13 @@ details.faq p{margin:0 0 14px;color:var(--muted)}
  .phone{width:100%;padding:0;background:none;box-shadow:none}
  .scr{border-radius:24px;height:680px;border:1px solid var(--line)}
  .notch,.pst{display:none}
- .hb{grid-template-columns:90px minmax(0,1fr) 50px}
+ .hb{grid-template-columns:96px minmax(0,1fr) auto}
+ .hbsub{margin-left:106px}
+ .head{align-items:flex-start}
+ .tabs{width:100%}.tabs button{flex:1}
+ .ghero{padding:22px}
+ .t.prop th:first-child,.t.prop td:first-child{display:none}
+ .t{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -344,6 +356,7 @@ const I={
  loop:ic('<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>'),
  qb:ic('<circle cx="12" cy="12" r="10"/><path d="M9 8v8M15 8v8M9 12h1a2 2 0 0 0 0-4M15 12h-1a2 2 0 0 1 0 4"/>',18)
 };
+const LOGO='<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#17150F" stroke-linecap="round" aria-hidden="true"><path d="M16.5 3.5c6.6.3 12 5.2 12 12.2 0 7-5.6 12.8-12.6 12.8C9 28.5 3.5 23 3.5 16 3.5 9.2 8.9 3.6 15.4 3.5" stroke-width="2.2"/><path d="M16.2 8c4.4.2 8 3.6 8 8.1 0 4.6-3.7 8.3-8.3 8.3-4.5 0-8-3.6-8-8.1 0-4.4 3.5-8.2 7.8-8.3" stroke-width="2"/><ellipse cx="15.6" cy="16.3" rx="3.9" ry="3.7" stroke-width="1.9"/><circle cx="15.4" cy="16.4" r="1.3" fill="#17150F" stroke="none"/><path d="M16 3.5 17.2 9.8" stroke-width="2.4"/></svg>';
 const SPECIES=['Live Oak','Laurel Oak','Water Oak','Slash Pine','Longleaf Pine','Sabal Palm','Southern Magnolia','Red Maple','Sweetgum','Bald Cypress'];
 const WORK={'Removal':d=>40*d,'Crown clean':d=>18*d+90,'Crown raise':d=>10*d+150,'Crown reduction':d=>22*d+120,'Stump grind':d=>8*d+75,'Cabling':d=>6*d+325,'Risk assessment':()=>175};
 const HRS={'Removal':d=>d/4,'Crown clean':d=>d/8+1,'Crown raise':d=>d/12+1,'Crown reduction':d=>d/6+1,'Stump grind':d=>d/16+.5,'Cabling':d=>2,'Risk assessment':()=>1};
@@ -360,7 +373,7 @@ const accepted=j=>j.trees.filter(t=>t.accepted!==false);
 const totalOf=j=>j.trees.length?accepted(j).reduce((a,t)=>a+t.price,0):j.total;
 
 function seed(){return{
- view:'today',min:false,storm:false,cur:null,crewOnline:true,queue:[],sel:null,clientView:false,rTab:'12m',zoom:1,ai:null,gq:'',
+ view:'today',min:false,storm:false,cur:null,crewOnline:true,queue:[],sel:null,clientView:false,rTab:'12m',zoom:1,ai:null,gq:'',rep:'overview',rb:rbDefault(),saved:[{name:'Storm revenue by month',m:'rev',g:'month',range:'all',chart:'bars',f:{crew:[],svc:[],src:['Storm calls'],ct:[]},email:'never'},{name:'Crew productivity, 90 days',m:'rph',g:'crew',range:'d90',chart:'bars',f:{crew:[],svc:[],src:[],ct:[]},email:'weekly'},{name:'Close rate by lead source',m:'close',g:'src',range:'ytd',chart:'bars',f:{crew:[],svc:[],src:[],ct:[]},email:'never'}],
  jobs:[
   {id:'J-1041',client:'Hendricks HOA',addr:'Tower Rd, Gainesville',status:'scheduled',total:4850,trees:[],crew:'A',day:1,fixed:true,hrs:14},
   {id:'J-1042',client:'Patel Residence',addr:'NW 43rd St, Gainesville',status:'sent',total:1240,trees:[]},
@@ -381,8 +394,8 @@ function seed(){return{
  ]
 };}
 let S=seed();
-try{const raw=localStorage.getItem('chipper-demo-v2');if(raw)S=Object.assign(seed(),JSON.parse(raw))}catch(e){}
-const save=()=>{try{localStorage.setItem('chipper-demo-v2',JSON.stringify(S))}catch(e){}};
+try{const raw=localStorage.getItem('heartwood-demo-v3');if(raw)S=Object.assign(seed(),JSON.parse(raw))}catch(e){}
+const save=()=>{try{localStorage.setItem('heartwood-demo-v3',JSON.stringify(S))}catch(e){}};
 const job=()=>S.jobs.find(j=>j.id===S.cur);
 const fresh=new Set();
 
@@ -394,7 +407,7 @@ const NAV=[['Run the day',[['today','Today','today'],['leads','Leads','leads'],[
 function shell(){
  const qn=S.queue.length;const ln=S.storm?S.storms.length+S.leads.length:S.leads.length;
  const rail=document.getElementById('rail');rail.classList.toggle('min',!!S.min);
- rail.innerHTML=`<div class="brand"><div class="mark"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#17150F" stroke-width="2.4" stroke-linecap="round"><path d="M12 21v-7"/><path d="M12 3c-3.5 0-6 2.6-6 5.6 0 1.2.4 2.3 1 3.2A4 4 0 0 0 9 19h6a4 4 0 0 0 2-7.2c.6-.9 1-2 1-3.2C18 5.6 15.5 3 12 3z"/></svg></div><b>Chipper</b></div>
+ rail.innerHTML=`<div class="brand"><div class="mark">${LOGO}</div><b>Heartwood</b></div>
  <button class="collapse" data-collapse aria-label="Collapse menu">${I.chev}</button>
  ${NAV.map(([s,items])=>`<div class="sect">${s}</div>`+items.map(([k,l,i])=>{const b=k==='crew'?qn:k==='leads'?ln:0;return `<button class="nv ${S.view===k?'on':''}" data-go="${k}" title="${l}">${I[i]}<span class="lbl">${l}</span>${b?`<span class="badge">${b}</span><span class="dotb"></span>`:''}</button>`}).join('')).join('')}
  <div class="rail-foot"><div class="ava">SM</div><div class="txt"><b>Sam Miller</b><br><small>Sam's Tree Co. · Owner</small></div></div>`;
@@ -447,8 +460,8 @@ function vLeads(){
  const list=S.storm?[...S.storms.map(s=>({...s,storm:1})),...S.leads].sort((a,b)=>(b.lvl||0)-(a.lvl||0)):S.leads;
  const l=S.leads.find(x=>x.id===S.leadSel)||S.leads[0];
  return `${stepper()}<div class="head"><div><h1>Leads</h1><div class="sub">Web form, calls and texts in one inbox. ${S.storm?'<b style="color:var(--safe2)">Storm triage on: the most dangerous jobs are listed first.</b>':'Turn on storm mode after a storm to triage by hazard.'}</div></div><button class="btn ${S.storm?'safe':'ghost'}" data-storm>${I.storm.replace('width="22" height="22"','width="18" height="18"')} ${S.storm?'Storm mode on':'Storm mode'}</button></div>
- <div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)">
-  <div class="card" style="padding:8px">${list.length?list.map((x,n)=>`<div class="leadrow ${x.lvl>=3?'haz':''}" style="animation-delay:${n*50}ms" ${x.storm?`data-storml="${x.id}"`:`data-lead="${x.id}"`}><div class="ic">${x.lvl>=3?'!':esc(x.name[0])}</div><div style="flex:1"><b>${esc(x.name)}</b><div class="sub" style="margin:0;font-size:13.5px">${esc(x.addr)} · ${esc(x.note)}</div></div>${x.haz?`<span class="tag ${x.lvl>=3?'t-haz':'t-opt'}">${esc(x.haz)}</span>`:`<span class="tag t-draft">${esc(x.src)}</span>`}</div>`).join(''):'<div class="empty" style="padding:16px">Inbox clear.</div>'}</div>
+ <div class="split l2">
+  <div class="card" style="padding:8px">${list.length?list.map((x,n)=>`<div class="leadrow ${x.lvl>=3?'haz':''}" style="animation-delay:${n*50}ms" ${x.storm?`data-storml="${x.id}"`:`data-lead="${x.id}"`}><div class="ic">${x.lvl>=3?'!':esc(x.name[0])}</div><div style="flex:1"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap"><b>${esc(x.name)}</b>${x.haz?`<span class="tag ${x.lvl>=3?'t-haz':'t-opt'}">${esc(x.haz)}</span>`:`<span class="tag t-draft">${esc(x.src)}</span>`}</div><div class="sub" style="margin:2px 0 0;font-size:13.5px">${esc(x.addr)} · ${esc(x.note)}</div></div></div>`).join(''):'<div class="empty" style="padding:16px">Inbox clear.</div>'}</div>
   ${l?`<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3 style="font-size:20px">${esc(l.name)}</h3><span class="tag t-draft">${esc(l.src)}</span></div>
    <div class="two"><div><label class="f" for="ln">Client name</label><input class="in" id="ln" value="${esc(l.name)}"></div><div><label class="f" for="lp">Phone</label><input class="in" id="lp" value="${esc(l.phone||'')}"></div></div>
    <label class="f" for="la">Property</label><input class="in" id="la" value="${esc(l.addr)}">
@@ -480,7 +493,7 @@ function treeSheet(i,x,y,preset){
   <div class="two"><div><label class="f" for="tdbh">Trunk diameter, DBH (in)</label><input class="in" id="tdbh" type="number" inputmode="numeric" min="2" max="80" value="${t.dbh}"></div><div><label class="f" for="tht">Height (ft)</label><input class="in" id="tht" type="number" inputmode="numeric" min="5" max="150" value="${t.height}"></div></div>
   <label class="f">Health</label><div class="seg" data-seg="health">${HEALTH.map(h=>`<button class="${h===t.health?'on':''}" data-v="${h}">${h}</button>`).join('')}</div>
   <label class="f">Work</label><div class="seg" data-seg="work">${Object.keys(WORK).map(w=>`<button class="${w===t.work?'on':''}" data-v="${w}">${w}</button>`).join('')}</div>
-  <button class="voice ${t.rec?'rec':''}" data-voice><span class="mic">${I.mic}</span><span style="flex:1"><b>${t.rec?'Listening…':t.note?'Voice note saved':'Talk instead of typing'}</b><br><span class="sub" style="margin:0;font-size:13.5px">${t.rec?'<span class="wave">'+'<i></i>'.repeat(14).replace(/<i><\/i>/g,(m,o)=>`<i style="animation-delay:${(o%7)*70}ms"></i>`)+'</span>':esc(t.note||'Hands full? Talk, and Chipper writes it down.')}</span></span></button>
+  <button class="voice ${t.rec?'rec':''}" data-voice><span class="mic">${I.mic}</span><span style="flex:1"><b>${t.rec?'Listening…':t.note?'Voice note saved':'Talk instead of typing'}</b><br><span class="sub" style="margin:0;font-size:13.5px">${t.rec?'<span class="wave">'+'<i></i>'.repeat(14).replace(/<i><\/i>/g,(m,o)=>`<i style="animation-delay:${(o%7)*70}ms"></i>`)+'</span>':esc(t.note||'Hands full? Talk, and Heartwood writes it down.')}</span></span></button>
   <label class="f">Photos</label><div class="photos">${Array.from({length:t.photos}).map((_,k)=>`<div class="ph" style="background-image:url(${AER});background-size:${600+k*120}%;background-position:${Math.round(t.x/12)}% ${Math.round(t.y/7.8)}%"></div>`).join('')}<button class="ph add" data-photo>+ Photo</button></div>
   <div class="swr" data-opt><div><b>Offer as an option</b><div class="sub" style="margin:0;font-size:13.5px">The client can add or skip it when they sign.</div></div><div class="sw ${t.optional?'on':''}"></div></div>
   <div class="total"><span>Price</span><span>${money(t.price)}</span></div><div class="sub" style="font-size:13px">${t.work}: price book rule for ${t.dbh}" DBH${S.storm?' · storm rate ×1.5':''}</div>
@@ -510,7 +523,7 @@ function vProp(){
  const office=`<div class="doc"><div class="dh"><div><h2 style="font-size:24px">Tree care proposal</h2><div class="sub">${j.id} · Dec 9, 2026 · Valid 30 days</div></div><div style="text-align:right"><b>Sam's Tree Co.</b><div class="sub" style="margin:0">ISA Certified Arborist · Licensed and insured</div></div></div>
   <div class="two"><div><b>${esc(j.client)}</b><div class="sub" style="margin:0">${esc(j.addr)}</div></div><div style="text-align:right"><span class="tag t-${j.status}">${j.status}</span></div></div>
   <div style="border-radius:16px;overflow:hidden;margin-top:16px">${mapSVG(j,'thumb')}</div>
-  <table class="t"><tr><th>#</th><th>Tree</th><th>Work</th><th class="r">Price</th></tr>${j.trees.map((t,i)=>`<tr style="${t.accepted===false?'opacity:.45;text-decoration:line-through':''}"><td>${i+1}</td><td><b>${t.species}</b><div class="sub" style="margin:0;font-size:13px">${t.dbh}" DBH · ${t.height} ft · ${t.health}</div></td><td>${t.work}${t.optional?' <span class="tag t-opt">Option</span>':''}${t.note?`<div class="sub" style="margin:2px 0 0;font-size:13px">${esc(t.note)}</div>`:''}</td><td class="r">${money(t.price)}</td></tr>`).join('')}
+  <table class="t prop"><tr><th>#</th><th>Tree</th><th>Work</th><th class="r">Price</th></tr>${j.trees.map((t,i)=>`<tr style="${t.accepted===false?'opacity:.45;text-decoration:line-through':''}"><td>${i+1}</td><td><b>${t.species}</b><div class="sub" style="margin:0;font-size:13px">${t.dbh}" DBH · ${t.height} ft · ${t.health}</div></td><td>${t.work}${t.optional?' <span class="tag t-opt">Option</span>':''}${t.note?`<div class="sub" style="margin:2px 0 0;font-size:13px">${esc(t.note)}</div>`:''}</td><td class="r">${money(t.price)}</td></tr>`).join('')}
   <tr><td colspan="3" class="r"><b>Total</b></td><td class="r price" style="font-size:20px">${money(tot)}</td></tr></table>
   <p class="sub" style="font-size:13.5px">Includes cleanup and debris haul-off. Work to ANSI A300 pruning standards.</p>
   ${done?`<div class="paid-mark">${ic('<path d="M5 12.5 10 17 19 7"/>',26)} Signed by ${esc(j.client)} · ${j.signedAt||'Dec 9, 2026'}</div>`:''}</div>`;
@@ -557,7 +570,7 @@ function vInv(){
  if(!j)return emptyPick('Invoices','Finish a job in the crew app to create an invoice.','crew','Open crew app');
  const tot=totalOf(j),paid=j.status==='paid';
  return `${stepper()}<div class="head"><div><h1>Invoices</h1><div class="sub">Created the moment the crew finishes. Paid on the spot, or by text link.</div></div></div>
- <div class="split" style="grid-template-columns:300px minmax(0,1fr)"><div class="card" style="padding:8px">${list.map(x=>`<div class="leadrow" data-inv="${x.id}" style="${x.id===j.id?'background:var(--paper)':''}"><div style="flex:1"><b>${esc(x.client)}</b><div class="sub" style="margin:0;font-size:13px">INV-${x.id.slice(2)}</div></div><div style="text-align:right"><div class="price">${money(totalOf(x))}</div><span class="tag t-${x.status}">${x.status==='done'?'due':x.status}</span></div></div>`).join('')}</div>
+ <div class="split inv"><div class="card" style="padding:8px">${list.map(x=>`<div class="leadrow" data-inv="${x.id}" style="${x.id===j.id?'background:var(--paper)':''}"><div style="flex:1"><b>${esc(x.client)}</b><div class="sub" style="margin:0;font-size:13px">INV-${x.id.slice(2)}</div></div><div style="text-align:right"><div class="price">${money(totalOf(x))}</div><span class="tag t-${x.status}">${x.status==='done'?'due':x.status}</span></div></div>`).join('')}</div>
  <div class="doc"><div class="dh"><div><h2 style="font-size:24px">INV-${j.id.slice(2)}</h2><div class="sub">${esc(j.client)} · ${esc(j.addr)}</div></div><div style="text-align:right"><div class="sub" style="margin:0">Amount due</div><div style="font-family:var(--disp);font-size:34px;font-weight:700">${paid?'$0':money(tot)}</div></div></div>
  ${j.trees.length?`<table class="t"><tr><th>Work</th><th class="r">Amount</th></tr>${accepted(j).map(t=>`<tr><td>${t.work} · ${t.species}</td><td class="r">${money(t.price)}</td></tr>`).join('')}</table><p class="sub" style="font-size:13.5px">Before and after photos were sent to the client when the crew finished.</p>`:`<p class="sub">Tree work as proposed · ${money(tot)}</p>`}
  ${paid?`<div class="paid-mark">${ic('<path d="M5 12.5 10 17 19 7"/>',28)}<div>Paid by card · receipt sent<br><span style="font-weight:500;display:flex;align-items:center;gap:6px">${I.qb} Recorded in QuickBooks Online</span></div></div>`:
@@ -570,12 +583,14 @@ const RD={
  '30d':{lbl:['Mon','Tue','Wed','Thu','Fri','Sat'],rev:[3.2,4.1,2.6,5.0,4.4,1.2]}
 };
 function vReports(){
+ const top=`<div class="head"><div><h1>Reports</h1><div class="sub">How the business is doing, in numbers a tree company uses.</div></div><div class="tabs"><button class="${S.rep!=='custom'?'on':''}" data-rtype="overview">Overview</button><button class="${S.rep==='custom'?'on':''}" data-rtype="custom">Custom reports</button></div></div>`;
+ if(S.rep==='custom')return top+vBuilder();
  const d=RD[S.rTab];const mx=Math.max(...d.rev);const sum=d.rev.reduce((a,b)=>a+b,0);
  const src=[['Website',41,'v'],['Referral',58,''],['Google',33,''],['Storm calls',72,'s'],['Repeat client',81,'']];
  const mix=[['Removal',38,'#17150F'],['Pruning',31,'#BCD62A'],['Stump grind',12,'#FF6B3D'],['Cabling',8,'#3C78D8'],['Risk assessments',6,'#3F7A3A'],['Other',5,'#C9C2B0']];
  const ar=[['0–14 days',8420,''],['15–30 days',3180,'v'],['31–60 days',1240,'s'],['60+ days',0,'s']];
  const cp=[['Crew A',212],['Crew B',188]];
- return `<div class="head"><div><h1>Reports</h1><div class="sub">How the business is doing, in numbers a tree company uses.</div></div><div class="tabs">${['30d','90d','12m'].map(k=>`<button class="${S.rTab===k?'on':''}" data-rtab="${k}">${k==='12m'?'12 months':k==='90d'?'90 days':'30 days'}</button>`).join('')}</div></div>
+ return top+`<div style="display:flex;justify-content:flex-end;margin:-6px 0 14px"><div class="tabs">${['30d','90d','12m'].map(k=>`<button class="${S.rTab===k?'on':''}" data-rtab="${k}">${k==='12m'?'12 months':k==='90d'?'90 days':'30 days'}</button>`).join('')}</div></div>
  <div class="rgrid" id="rgrid">
   <div class="card c3 kpi"><div class="k">Revenue</div><div class="v" data-count="${sum*1000}">$0</div><div class="d">↑ 12% vs last period</div></div>
   <div class="card c3 kpi"><div class="k">Average job</div><div class="v" data-count="1840">$0</div><div class="d">↑ $220 since options</div></div>
@@ -585,18 +600,76 @@ function vReports(){
   <div class="card c4"><h3>Close rate by lead source</h3><div class="sub" style="margin:0">Share of quotes won</div>${src.map(([n,p,c])=>`<div class="hb"><span>${n}</span><div class="tr"><i class="${c}" data-w="${p}"></i></div><b>${p}%</b></div>`).join('')}</div>
   <div class="card c6"><h3>Work mix</h3><div class="sub" style="margin:0">Share of revenue by service</div><div class="stack">${mix.map(([n,p,c])=>`<i style="background:${c}" data-w="${p}" title="${n} ${p}%"></i>`).join('')}</div><div class="legend">${mix.map(([n,p,c])=>`<span style="--c:${c}">${n} ${p}%</span>`).join('')}</div></div>
   <div class="card c6"><h3>Money owed, by age</h3><div class="sub" style="margin:0">Unpaid invoices</div>${ar.map(([n,v,c])=>`<div class="hb"><span>${n}</span><div class="tr"><i class="${c}" data-w="${v/8420*100}"></i></div><b>${money(v)}</b></div>`).join('')}</div>
-  <div class="card c6"><h3>Tree passport: work coming due</h3><div class="sub" style="margin:0">Trees you've already mapped that will need work again</div>${[['Next 3 months',14,9600],['3–6 months',22,15300],['6–12 months',41,27800]].map(([n,c,v])=>`<div class="hb"><span>${n}</span><div class="tr"><i class="v" data-w="${v/27800*100}"></i></div><b>${money(v)}</b></div><div class="sub" style="margin:2px 0 0 130px;font-size:12.5px">${c} trees · reminders sent automatically</div>`).join('')}</div>
+  <div class="card c6"><h3>Tree passport: work coming due</h3><div class="sub" style="margin:0">Trees you've already mapped that will need work again</div>${[['Next 3 months',14,9600],['3–6 months',22,15300],['6–12 months',41,27800]].map(([n,c,v])=>`<div class="hb"><span>${n}</span><div class="tr"><i class="v" data-w="${v/27800*100}"></i></div><b>${money(v)}</b></div><div class="hbsub">${c} trees · reminders sent automatically</div>`).join('')}</div>
   <div class="card c6"><h3>Crew productivity</h3><div class="sub" style="margin:0">Revenue per crew-hour</div>${cp.map(([n,v])=>`<div class="hb"><span>${n}</span><div class="tr"><i data-w="${v/250*100}"></i></div><b>$${v}</b></div>`).join('')}<div class="hb"><span>Safety briefings</span><div class="tr"><i class="v" data-w="100"></i></div><b>100%</b></div></div>
  </div><p class="note">Sample data for the demo.</p>`;
 }
+// ---------- custom reports ----------
+const RB={
+ measures:{rev:'Revenue',jobs:'Jobs won',avg:'Average job',close:'Close rate',hrs:'Crew-hours',rph:'Revenue per crew-hour',trees:'Trees worked'},
+ groups:{month:'Month',crew:'Crew',svc:'Service',src:'Lead source',ct:'Client type',sp:'Species'},
+ ranges:{d30:'Last 30 days',d90:'Last 90 days',ytd:'This year',all:'All 2026'},
+ filters:{crew:['Crew A','Crew B'],svc:['Removal','Pruning','Stump grind','Cabling','Risk assessment','Plant health'],src:['Website','Referral','Google','Storm calls','Repeat client'],ct:['Residential','HOA','Commercial','Municipal']},
+ flabel:{crew:'Crew',svc:'Service',src:'Lead source',ct:'Client type'}
+};
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DATA=(()=>{let a=20261209;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const pick=arr=>arr[Math.floor(rnd()*arr.length)];const out=[];
+ const amt={Removal:[900,4600],Pruning:[300,1900],'Stump grind':[150,650],Cabling:[350,950],'Risk assessment':[175,420],'Plant health':[200,750]};
+ const win={Website:.5,Referral:.62,Google:.42,'Storm calls':.74,'Repeat client':.82};
+ const sps=['Live Oak','Laurel Oak','Water Oak','Slash Pine','Sabal Palm','Southern Magnolia','Red Maple'];
+ for(let i=0;i<460;i++){const doy=Math.floor(rnd()*342)+1;const m=Math.min(11,Math.floor(doy/28.6));let src=pick(RB.filters.src);if(m>=7&&m<=9&&rnd()<.35)src='Storm calls';
+  const svc=rnd()<.34?'Removal':pick(RB.filters.svc);const[lo,hi]=amt[svc];const amount=Math.round((lo+rnd()*(hi-lo))*(src==='Storm calls'?1.4:1)/5)*5;
+  out.push({doy,m,crew:rnd()<.56?'Crew A':'Crew B',svc,src,ct:rnd()<.62?'Residential':pick(RB.filters.ct),sp:pick(sps),amount,hrs:Math.max(1,Math.round(amount/(170+rnd()*70)*2)/2),trees:1+Math.floor(rnd()*6),won:rnd()<win[src]})}
+ return out})();
+function rbDefault(){return{name:'Untitled report',m:'rev',g:'month',range:'all',chart:'bars',f:{crew:[],svc:[],src:[],ct:[]},email:'never'}}
+function rbRun(r){
+ const today=343,from={d30:today-30,d90:today-90,ytd:1,all:1}[r.range];
+ const rows=DATA.filter(d=>d.doy>=from&&Object.keys(r.f).every(k=>!r.f[k].length||r.f[k].includes(d[k])));
+ const keys=r.g==='month'?MONTHS.filter((_,i)=>rows.some(d=>d.m===i)):[...new Set(rows.map(d=>d[r.g]))];
+ const val=set=>{const w=set.filter(d=>d.won),rev=w.reduce((a,d)=>a+d.amount,0),hrs=w.reduce((a,d)=>a+d.hrs,0);
+  return{rev,jobs:w.length,avg:w.length?rev/w.length:0,close:set.length?w.length/set.length*100:0,hrs,rph:hrs?rev/hrs:0,trees:w.reduce((a,d)=>a+d.trees,0)}[r.m]};
+ let res=keys.map(k=>({k,v:val(rows.filter(d=>(r.g==='month'?MONTHS[d.m]:d[r.g])===k)),n:rows.filter(d=>(r.g==='month'?MONTHS[d.m]:d[r.g])===k).length}));
+ if(r.g!=='month')res.sort((a,b)=>b.v-a.v);
+ return{res,total:val(rows),count:rows.length}
+}
+function fmtM(m,v){return['rev','avg','rph'].includes(m)?money(v):m==='close'?Math.round(v)+'%':m==='hrs'?Math.round(v).toLocaleString('en-US')+' h':Math.round(v).toLocaleString('en-US')}
+function vBuilder(){
+ const r=S.rb;const out=rbRun(r);const mx=Math.max(1,...out.res.map(x=>x.v));const lbl=RB.measures[r.m];
+ const sel=(id,obj,cur)=>`<select class="in" id="${id}" data-rb="${id}">${Object.entries(obj).map(([k,v])=>`<option value="${k}" ${k===cur?'selected':''}>${v}</option>`).join('')}</select>`;
+ const nF=Object.values(r.f).reduce((a,x)=>a+x.length,0);
+ let chart;
+ if(!out.res.length)chart='<div class="empty" style="padding:40px 0;text-align:center">No jobs match these filters. Clear a filter to see data.</div>';
+ else if(r.chart==='table')chart=`<div class="scroll"><table class="t"><tr><th>${RB.groups[r.g]}</th><th class="r">${lbl}</th><th class="r">Quotes</th></tr>${out.res.map(x=>`<tr><td>${esc(x.k)}</td><td class="r">${fmtM(r.m,x.v)}</td><td class="r">${x.n}</td></tr>`).join('')}<tr><td><b>All</b></td><td class="r"><b>${fmtM(r.m,out.total)}</b></td><td class="r"><b>${out.count}</b></td></tr></table></div>`;
+ else if(r.chart==='bars'&&r.g==='month')chart=`<div class="cols">${out.res.map(x=>`<div class="c ${x.v===mx?'hl':''}"><em>${r.m==='rev'?'$'+Math.round(x.v/1000)+'k':fmtM(r.m,x.v)}</em><i data-hh="${x.v/mx*100}"></i><span>${x.k}</span></div>`).join('')}</div>`;
+ else chart=out.res.map(x=>`<div class="hb"><span>${esc(x.k)}</span><div class="tr"><i class="${x.v===mx?'v':''}" data-w="${x.v/mx*100}"></i></div><b>${fmtM(r.m,x.v)}</b></div>`).join('');
+ return `<div class="rb">
+ <div class="card rb-ctl"><h3>Build a report</h3><div class="sub" style="margin:0 0 6px">Pick what to measure, how to split it, then filter.</div>
+  <label class="f" for="rbname">Report name</label><input class="in" id="rbname" data-rb="name" value="${esc(r.name)}">
+  <div class="two"><div><label class="f" for="m">Measure</label>${sel('m',RB.measures,r.m)}</div><div><label class="f" for="g">Split by</label>${sel('g',RB.groups,r.g)}</div></div>
+  <label class="f">Date range</label><div class="seg">${Object.entries(RB.ranges).map(([k,v])=>`<button class="${r.range===k?'on':''}" data-rbrange="${k}">${v}</button>`).join('')}</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><b style="font-size:14px">Filters${nF?` · ${nF} on`:''}</b>${nF?'<button class="btn ghost sm" data-rbclear>Clear filters</button>':''}</div>
+  ${Object.entries(RB.filters).map(([k,opts])=>`<label class="f">${RB.flabel[k]}</label><div class="seg">${opts.map(o=>`<button class="${r.f[k].includes(o)?'on':''}" data-rbf="${k}|${o}">${o}</button>`).join('')}</div>`).join('')}
+  <label class="f">Show as</label><div class="seg">${[['bars','Chart'],['table','Table']].map(([k,v])=>`<button class="${r.chart===k?'on':''}" data-rbchart="${k}">${v}</button>`).join('')}</div>
+  <label class="f" for="email">Email it to me</label>${sel('email',{never:'Never',weekly:'Every Monday',monthly:'First of the month'},r.email)}
+  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn vis" data-rbsave>Save report</button><button class="btn ghost" data-rbcsv>Copy as CSV</button><button class="btn ghost" data-rbnew>New</button></div>
+ </div>
+ <div class="rb-out">
+  ${S.saved.length?`<div class="card" style="margin-bottom:14px"><b style="font-size:14px">Saved reports</b><div class="seg" style="margin-top:10px">${S.saved.map((x,i)=>`<button data-rbload="${i}">${esc(x.name)}</button>`).join('')}</div></div>`:''}
+  <div class="card" id="rgrid"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div><h3 style="font-size:20px">${esc(r.name)}</h3><div class="sub" style="margin:0">${lbl} by ${RB.groups[r.g].toLowerCase()} · ${RB.ranges[r.range].toLowerCase()}${nF?' · '+Object.entries(r.f).filter(([,v])=>v.length).map(([k,v])=>v.join(', ')).join(' · '):''}</div></div><div style="text-align:right"><div class="sub" style="margin:0;font-size:13px">${r.m==='close'||r.m==='avg'||r.m==='rph'?'Overall':'Total'}</div><div class="price" style="font-size:24px">${fmtM(r.m,out.total)}</div></div></div>
+  <div style="margin-top:8px">${chart}</div><p class="note">${out.count} quotes match. Sample data for the demo.</p></div>
+ </div></div>`;
+}
+function rbCSV(){const r=S.rb,o=rbRun(r);return [RB.groups[r.g]+','+RB.measures[r.m]+',Quotes',...o.res.map(x=>`"${x.k}",${Math.round(x.v*100)/100},${x.n}`)].join('\n')}
+
 // ---------- guide ----------
 const FEATS=[
  {k:'ai',only:1,t:'AI tree finder',i:'spark',d:'Scans the aerial view and pins every tree it can see, with a species guess and size from the canopy. You confirm on site.',s:['Open an estimate','Tap Find trees with AI','Check each pin, then Add all'],go:'est'},
  {k:'off',only:1,t:'Works with no signal',i:'nowifi',d:'Estimates and crew work orders keep working in dead zones. Changes wait on the phone and sync when signal returns.',s:['Open the Crew app','Switch the signal off','Tick trees, then switch it back on'],go:'crew'},
  {k:'storm',only:1,t:'Storm mode',i:'storm',d:'After a storm, calls flood in. Storm mode lists the most dangerous jobs first (on a house, a road or a power line) and applies your storm rate.',s:['Turn on Storm mode from Today or Leads','Work the red list first','Quotes use the storm rate'],go:'leads'},
  {k:'safe',only:1,t:'Safety briefing before every job',i:'shield',d:'Crews check power lines, drop zone, traffic, PPE and rescue plan before starting. Each briefing is logged with time and place.',s:['Schedule a job','Open the Crew app','Complete the briefing to start'],go:'crew'},
- {k:'opt',only:1,t:'Client-chosen options',i:'loop',d:'Mark any line as optional. The client toggles options on their phone and the total updates, so you sell more without haggling.',s:['In a tree, turn on Offer as an option','Send the proposal','Open as client and toggle it'],go:'prop'},
- {k:'pass',only:1,t:'Tree passport',i:'tree',d:'Every tree you map stays on the property with its history and photos. Chipper reminds you, and the client, when it needs work again.',s:['Map trees once','See work coming due in Reports','Reminders go out automatically'],go:'reports'},
+ {k:'opt',t:'Client-chosen options',i:'loop',d:'Mark any line as optional. The client toggles options on their phone and the total updates, so you sell more without haggling.',s:['In a tree, turn on Offer as an option','Send the proposal','Open as client and toggle it'],go:'prop'},
+ {k:'pass',t:'Tree passport',i:'tree',d:'Every tree you map stays on the property with its history and photos. Heartwood reminds you, and the client, when it needs work again.',s:['Map trees once','See work coming due in Reports','Reminders go out automatically'],go:'reports'},
  {k:'voice',t:'Voice notes',i:'mic',d:'Talk instead of typing in the yard. Your words become the note on the tree and in the proposal.',s:['Open a tree','Tap Talk instead of typing'],go:'est'},
  {k:'prop',t:'Map proposals and e-sign',i:'doc',d:'A clean proposal with the tree map, sent by text and email. Clients sign with a finger, no login.',s:['Build an estimate','Send to client','Client signs on their phone'],go:'prop'},
  {k:'sched',t:'Crew schedule',i:'cal',d:'Drag won jobs onto crews and days. Capacity bars warn before you overbook a crew.',s:['Open Schedule','Drag a job onto a slot'],go:'sched'},
@@ -607,13 +680,13 @@ function vGuide(){
  const q=(S.gq||'').toLowerCase();const fs=FEATS.filter(f=>!q||(f.t+' '+f.d).toLowerCase().includes(q));
  const nodes=[['Lead',130,70],['Map estimate',330,40],['Proposal',500,110],['Schedule',500,250],['Crew work',330,320],['Get paid',130,280]];
  return `<div class="ghero"><div><div class="sub" style="margin:0 0 8px">Guide</div><h1>One loop, from the first call to money in the bank.</h1><p class="sub">Each step hands off to the next, so nothing is typed twice. Tap a feature below to try it in the demo.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn vis" data-go="leads">Start the tour</button><button class="btn" style="background:#302C23" data-jump="faq">Questions</button></div></div>
-  <svg class="loop" viewBox="0 -34 620 420" role="img" aria-label="The Chipper loop: lead, map estimate, proposal, schedule, crew work, get paid">
+  <svg class="loop" viewBox="0 -34 620 420" role="img" aria-label="The Heartwood loop: lead, map estimate, proposal, schedule, crew work, get paid">
    <path id="lp" d="M130 70 C230 20 260 30 330 40 S470 60 500 110 S540 210 500 250 S420 330 330 320 S190 330 130 280 S60 120 130 70Z" fill="none" stroke="#3A362B" stroke-width="3" stroke-dasharray="6 8"/>
    <circle r="9" fill="#D4EE3A"><animateMotion dur="7s" repeatCount="indefinite" rotate="auto"><mpath href="#lp"/></animateMotion></circle>
    <circle r="6" fill="#FF6B3D"><animateMotion dur="7s" begin="-3.5s" repeatCount="indefinite"><mpath href="#lp"/></animateMotion></circle>
    ${nodes.map(([n,x,y],i)=>`<g><circle cx="${x}" cy="${y}" r="30" fill="${i===4?'#D4EE3A':'#232019'}" stroke="#D4EE3A" stroke-width="2"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" fill="${i===4?'#17150F':'#D4EE3A'}">${i+1}</text><text x="${x}" y="${y+(y>200?54:-42)}" text-anchor="middle" font-size="15" fill="#EFEADC">${n}</text></g>`).join('')}
   </svg></div>
- <div class="head"><div><h2 style="font-size:24px">Features</h2><div class="sub">Highlighted cards are where Chipper is built to stand out from other tree software.</div></div><label class="search" style="max-width:320px;display:flex">${I.search}<input id="gq" placeholder="Search the guide" value="${esc(S.gq||'')}" aria-label="Search the guide"></label></div>
+ <div class="head"><div><h2 style="font-size:24px">Features</h2><div class="sub">Highlighted cards are where Heartwood is built to stand out from other tree software.</div></div><label class="search" style="max-width:320px;display:flex">${I.search}<input id="gq" placeholder="Search the guide" value="${esc(S.gq||'')}" aria-label="Search the guide"></label></div>
  <div class="fgrid">${fs.map((f,n)=>`<div class="card feat ${f.only?'only':''}" style="animation-delay:${n*45}ms"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="fi">${I[f.i]}</div>${f.only?'<span class="tag t-ai only-tag">Differentiator</span>':''}</div><h3>${f.t}</h3><p>${f.d}</p><ol class="steps">${f.s.map(x=>`<li>${x}</li>`).join('')}</ol><button class="btn ${f.only?'vis':'ghost'} sm go" data-try="${f.go}">Try it →</button></div>`).join('')||'<div class="empty">No features match.</div>'}</div>
  <h2 style="font-size:24px;margin:30px 0 14px" id="faq">Questions</h2>
  ${[['Does it work with no signal?','Yes. Estimates and crew work orders save on the phone first and sync when signal comes back. The banner at the top of the crew app shows how many changes are waiting.'],['Do my crews need their own logins?','Every plan has a flat monthly price with crew logins included, so you never pay per climber.'],['Can clients sign without an app?','Yes. They get a text and email link, review the map and items, choose options and sign with a finger.'],['How accurate is the AI tree finder?','It is a head start, not a replacement for your eyes. It suggests species and size from the canopy; you confirm or change each tree on site.'],['Does it work with QuickBooks?','Yes. Clients, invoices and payments sync to QuickBooks Online.'],['Is my data safe?','Each company\'s data is kept separate, cards are handled by Stripe, and everything is backed up daily on Google Cloud.']].map(([q,a])=>`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}`;
@@ -679,8 +752,18 @@ document.addEventListener('click',e=>{
  if(t.closest('[data-complete]')){const j=S.jobs.find(x=>x.status==='scheduled'&&!x.fixed);if(!j||accepted(j).some(x=>!x.done))return;j.status='done';S.cur=j.id;if(!S.crewOnline){S.queue.push('Job finished, invoice and photo report');save();render();toast('Saved offline. Invoice and photo report send when signal returns.')}else{save();go('inv');toast('Job done. Photo report sent to '+j.client)}return}
  const iv=t.closest('[data-inv]');if(iv){S.cur=iv.dataset.inv;render();return}
  const py=t.closest('[data-pay]');if(py){const j=S.jobs.find(x=>x.id===py.dataset.pay);j.status='paid';save();render();confetti();toast('Payment approved · recorded in QuickBooks');return}
+ const ty=t.closest('[data-rtype]');if(ty){S.rep=ty.dataset.rtype;save();render(true);return}
+ const rr=t.closest('[data-rbrange]');if(rr){S.rb.range=rr.dataset.rbrange;save();render();return}
+ const rf=t.closest('[data-rbf]');if(rf){const[k,v]=rf.dataset.rbf.split('|');const a=S.rb.f[k];S.rb.f[k]=a.includes(v)?a.filter(x=>x!==v):[...a,v];save();render();return}
+ const rc=t.closest('[data-rbchart]');if(rc){S.rb.chart=rc.dataset.rbchart;save();render();return}
+ if(t.closest('[data-rbclear]')){S.rb.f={crew:[],svc:[],src:[],ct:[]};save();render();return}
+ if(t.closest('[data-rbnew]')){S.rb=rbDefault();save();render();toast('New report');return}
+ if(t.closest('[data-rbsave]')){const c=JSON.parse(JSON.stringify(S.rb));const i=S.saved.findIndex(x=>x.name===c.name);if(i>=0)S.saved[i]=c;else S.saved.unshift(c);save();render();toast('Saved "'+c.name+'"'+(c.email!=='never'?' · emailing '+(c.email==='weekly'?'every Monday':'monthly'):''));return}
+ const rl=t.closest('[data-rbload]');if(rl){S.rb=JSON.parse(JSON.stringify(S.saved[+rl.dataset.rbload]));save();render();return}
+ if(t.closest('[data-rbcsv]')){const csv=rbCSV();try{navigator.clipboard.writeText(csv).then(()=>toast('Copied as CSV. Paste into Excel or Sheets.'),()=>toast('Copy blocked by the browser'))}catch(_){toast('Copy blocked by the browser')}return}
  const rt=t.closest('[data-rtab]');if(rt){S.rTab=rt.dataset.rtab;save();render(true);return}
 });
+document.addEventListener('change',e=>{const el=e.target;if(el.closest('.veil')||!el.dataset||!el.dataset.rb)return;const k=el.dataset.rb;if(k==='name')S.rb.name=el.value.trim()||'Untitled report';else S.rb[k]=el.value;save();render()});
 document.addEventListener('input',e=>{if(e.target.id==='gq'){S.gq=e.target.value;const pos=e.target.selectionStart;render();const n=document.getElementById('gq');n.focus();n.setSelectionRange(pos,pos)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.veil').forEach(v=>v.remove());closeDrawer()}if(e.key==='Enter'&&e.target.id==='q'){const v=e.target.value.toLowerCase();const j=S.jobs.find(x=>(x.client+x.id).toLowerCase().includes(v));if(j){S.cur=j.id;go(['done','paid'].includes(j.status)?'inv':j.status==='draft'?'est':'prop')}else toast('No match for "'+e.target.value+'"')}});
 document.addEventListener('dragstart',e=>{const p=e.target.closest&&e.target.closest('[data-pick]');if(p)e.dataTransfer.setData('text/plain',p.dataset.pick)});

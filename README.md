@@ -1,4 +1,4 @@
-# Chipper
+# Heartwood
 
 Field-first business software for small US tree care companies: estimate on a map, work offline, get paid on site.
 
@@ -6,4 +6,4 @@ Field-first business software for small US tree care companies: estimate on a ma
 - **Clickable prototype:** [demo/index.html](demo/index.html) (open in a browser; no build step)
 - **Status:** pre-MVP
 
-Chipper is a working name.
+Heartwood is a working name.

@@ -1,20 +1,20 @@
-# Chipper — MVP Specification
+# Heartwood — MVP Specification
 
 **Status:** Draft v0.1 · 3 Dec 2026 · Owner: [Founder name]
-**Product:** Chipper (working name; trademark not yet checked). Field-first business software for small US tree care companies.
-**Hosting:** Google Cloud. **Repo:** `saajunaid/chipper` (to be created).
+**Product:** Heartwood (working name; trademark not yet checked). Field-first business software for small US tree care companies.
+**Hosting:** Google Cloud. **Repo:** `saajunaid/heartwood` (to be created).
 
 ---
 
 ## 1. Goal and how we'll know it worked
 
-**MVP goal:** 3–5 real tree companies (design partners) run their whole job loop in Chipper every week, from first call to paid invoice. They stop using paper, texts and spreadsheets for it.
+**MVP goal:** 3–5 real tree companies (design partners) run their whole job loop in Heartwood every week, from first call to paid invoice. They stop using paper, texts and spreadsheets for it.
 
 **Exit criteria for the MVP (all must be true):**
 | Metric | Target |
 |---|---|
 | Design partners active weekly | ≥ 3 for 4 consecutive weeks |
-| Jobs that go lead → paid inside Chipper | ≥ 80% of each partner's jobs |
+| Jobs that go lead → paid inside Heartwood | ≥ 80% of each partner's jobs |
 | Time to build an estimate on site (3–5 trees) | ≤ 5 minutes |
 | Field actions lost while offline | 0 |
 | Partners who say they'd pay the proposed price | ≥ 3 |
@@ -43,8 +43,9 @@ Assume none of them will read a manual.
 6. **Schedule**: drag approved jobs onto crew × day. Crews are simple named groups.
 7. **Crew app (offline)**: today's work orders; tick each tree done; after-photos; complete the job, all with no signal.
 8. **Invoice and payment**: invoice auto-created on completion; card and ACH via Stripe Connect; text or email a pay link.
-9. **QuickBooks Online sync**: push customers, invoices and payments (one-way, Chipper → QBO).
+9. **QuickBooks Online sync**: push customers, invoices and payments (one-way, Heartwood → QBO).
 10. **Dashboard**: pipeline by stage, open proposal $, unpaid $, today's crews.
+10b. **Reports**: fixed overview plus a custom report builder (measure × split-by × date range × filters for crew, service, lead source, client type; chart or table; save; CSV export; optional scheduled email).
 11. **Company setup**: logo, colors, terms text, users, roles (Owner, Office, Crew).
 
 ### 3.2 Deliberately out of the MVP (with when to revisit)
@@ -212,7 +213,7 @@ chipper/
 | 3 | Treezi and Tree Life 360 already target small crews | Interview partners on why they didn't pick those; win on offline, payments and crew UX |
 | 4 | Satellite tile licensing and cost | Pick a provider in week 1, cache per property, budget per estimate |
 | 5 | Payments economics | Model Stripe Connect fees vs platform fee before setting the price |
-| 6 | Name "Chipper" may conflict (Chipper Cash, fintech) | Trademark search before buying a domain or filing |
+| 6 | Name "Heartwood" not yet trademark-checked (no tree-care software found using it) | USPTO search before buying a domain or filing |
 | 7 | Which state first? | Default Florida (storm demand, leads). Confirm with partners |
 
 ## 12. Glossary (for a team new to the trade)
