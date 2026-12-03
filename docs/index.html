@@ -377,6 +377,7 @@ const I={
  qb:ic('<circle cx="12" cy="12" r="10"/><path d="M9 8v8M15 8v8M9 12h1a2 2 0 0 0 0-4M15 12h-1a2 2 0 0 1 0 4"/>',18)
 };
 const LOGO='<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#17150F" stroke-linecap="round" aria-hidden="true"><path d="M16.5 3.5c6.6.3 12 5.2 12 12.2 0 7-5.6 12.8-12.6 12.8C9 28.5 3.5 23 3.5 16 3.5 9.2 8.9 3.6 15.4 3.5" stroke-width="2.2"/><path d="M16.2 8c4.4.2 8 3.6 8 8.1 0 4.6-3.7 8.3-8.3 8.3-4.5 0-8-3.6-8-8.1 0-4.4 3.5-8.2 7.8-8.3" stroke-width="2"/><ellipse cx="15.6" cy="16.3" rx="3.9" ry="3.7" stroke-width="1.9"/><circle cx="15.4" cy="16.4" r="1.3" fill="#17150F" stroke="none"/><path d="M16 3.5 17.2 9.8" stroke-width="2.4"/></svg>';
+const spN=s=>s==='Unknown'?'Species to confirm':s;
 const SPECIES=['Unknown','Live Oak','Laurel Oak','Water Oak','Slash Pine','Longleaf Pine','Sabal Palm','Southern Magnolia','Red Maple','Sweetgum','Bald Cypress'];
 const WORK={'Removal':d=>40*d,'Crown clean':d=>18*d+90,'Crown raise':d=>10*d+150,'Crown reduction':d=>22*d+120,'Stump grind':d=>8*d+75,'Cabling':d=>6*d+325,'Risk assessment':()=>175};
 const HRS={'Removal':d=>d/4,'Crown clean':d=>d/8+1,'Crown raise':d=>d/12+1,'Crown reduction':d=>d/6+1,'Stump grind':d=>d/16+.5,'Cabling':d=>2,'Risk assessment':()=>1};
@@ -449,7 +450,7 @@ function mapSVG(j,mode){
   <circle cx="${t.x}" cy="${t.y}" r="${Math.max(18,t.dbh*1.6)}" fill="rgba(212,238,58,.16)" stroke="#D4EE3A" stroke-width="${2/k}" stroke-dasharray="${t.accepted===false?'6 5':''}"/>
   <path d="M${t.x} ${t.y+2} l${-r*.75} ${-r*1.5} a${r} ${r} 0 1 1 ${r*1.5} 0z" fill="${t.done?'#3F7A3A':t.accepted===false?'#FFF1D6':'#D4EE3A'}" stroke="#17150F" stroke-width="${2.4/Math.sqrt(k)}"/>
   <text x="${t.x}" y="${t.y-r*1.55}" text-anchor="middle" font-size="${r*1.05}" font-weight="700" fill="${t.done?'#fff':'#17150F'}" font-family="Inter Tight,sans-serif">${i+1}</text></g>`}).join('');
- const ghosts=mode==='edit'&&S.ai&&S.ai.job===j.id?S.ai.list.map((g,n)=>`<g class="ghost-in" style="animation-delay:${n*110}ms" data-ghost="${n}"><circle class="ghost-ring" cx="${g.x}" cy="${g.y}" r="${g.r+6}" fill="none" stroke="#D4EE3A" stroke-width="3" stroke-dasharray="10 7"/><rect x="${g.x-100}" y="${g.y-g.r-46}" width="200" height="36" rx="18" fill="#17150F"/><text x="${g.x}" y="${g.y-g.r-22}" text-anchor="middle" font-size="19" font-weight="700" fill="#D4EE3A" font-family="Inter Tight,sans-serif">${g.species} · ${g.conf}%</text></g>`).join(''):'';
+ const ghosts=mode==='edit'&&S.ai&&S.ai.job===j.id?S.ai.list.map((g,n)=>`<g class="ghost-in" style="animation-delay:${n*110}ms" data-ghost="${n}"><circle class="ghost-ring" cx="${g.x}" cy="${g.y}" r="${g.r+6}" fill="none" stroke="#D4EE3A" stroke-width="3" stroke-dasharray="10 7"/><rect x="${g.x-100}" y="${g.y-g.r-46}" width="200" height="36" rx="18" fill="#17150F"/><text x="${g.x}" y="${g.y-g.r-22}" text-anchor="middle" font-size="19" font-weight="700" fill="#D4EE3A" font-family="Inter Tight,sans-serif">${j.img?'Tree crown':g.species} · ${g.conf}%</text></g>`).join(''):'';
  return `<svg class="map ${mode==='edit'&&j.status==='draft'?'edit':''}" ${mode==='edit'?'id="map"':''} viewBox="${cx} ${cy} ${vw} ${vh}" role="img" aria-label="Aerial view of ${esc(j?j.addr:'')} with ${j?j.trees.length:0} trees pinned"><image href="${aerOf(j)}" x="0" y="0" width="1200" height="780" preserveAspectRatio="none"/>${j&&j.img?'':'<rect x="108" y="4" width="990" height="614" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="10 8"/>'}${ghosts}${pins}</svg>`;
 }
 
@@ -460,13 +461,17 @@ const NAIP_CREDIT='Imagery: USGS The National Map / USDA NAIP (public domain)';
 const aerOf=j=>j&&j.img?j.img:AER;
 const treesOf=j=>j&&j.img?(j.det||[]):TREES;
 let LMAP=null,LOVER=null;
-function exportURL(b,w,h){return `${NAIP_EXPORT}?bbox=${b.join(',')}&bboxSR=3857&imageSR=3857&size=${w},${h}&format=jpg&f=image`}
+const FC_RULE=encodeURIComponent(JSON.stringify({rasterFunction:'FalseColorComposite'})); // NAIP band 4: red = near-infrared, green = red
+function exportURL(b,w,h,fc){return `${NAIP_EXPORT}?bbox=${b.join(',')}&bboxSR=3857&imageSR=3857&size=${w},${h}&format=jpg&f=image${fc?'&renderingRule='+FC_RULE:''}`}
+async function asDataURL(url){const r=await fetch(url);if(!r.ok)throw 0;const bl=await r.blob();if(!/^image\//.test(bl.type))throw 0;return await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(bl)})}
+const NIRC={}; // near-infrared image per job, kept in memory only (not saved, to keep storage small)
+function nirFor(j){if(!NIRC[j.id]&&j.geo)NIRC[j.id]=asDataURL(exportURL(j.geo.bbox,1200,780,1)).catch(()=>{delete NIRC[j.id];return null});return NIRC[j.id]||Promise.resolve(null)}
 function vFind(j){
  return `${stepper()}<div class="head"><div><h1>${esc(j.client)}</h1><div class="sub">${j.id} · Find the property on the aerial map</div></div><span class="tag t-draft">draft</span></div>
  <div class="card" style="padding:14px">
   <form class="findbar" data-findform><input class="in" id="fq" value="${esc(S.fq||j.addr)}" placeholder="Street address, city, state" aria-label="Property address"><button class="btn vis" type="submit">${I.search} Find</button></form>
   <div class="seg" style="margin:10px 0 12px"><span class="sub" style="margin:0;align-self:center;font-size:13px">Try a public place:</span>${['Thomas Center, Gainesville, FL','Bo Diddley Plaza, Gainesville, FL','Lake Eola Park, Orlando, FL'].map(p=>`<button type="button" data-try-addr="${esc(p)}">${esc(p.split(',')[0])}</button>`).join('')}</div>
-  <div id="lmap" class="lmap"><div class="lmap-msg" id="lmsg">Loading aerial imagery…</div></div>
+  <p class="sub" style="margin:0 0 8px;font-size:13.5px">Tap a tree on the map to start pinning, or frame the whole lot and tap <b>Use this view</b>.</p><div id="lmap" class="lmap"><div class="lmap-msg" id="lmsg">Loading aerial imagery…</div></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center"><button class="btn vis" data-capture>${I.map} Use this view for the estimate</button><button class="btn ghost" data-demoprop>Use the demo property</button><span class="sub" style="margin:0;font-size:12.5px">${NAIP_CREDIT}. Address search © OpenStreetMap contributors.</span></div>
  </div>`;
 }
@@ -484,6 +489,10 @@ function initLive(){
   const o=L.imageOverlay(exportURL([sw.x,sw.y,ne.x,ne.y],Math.min(2000,sz.x),Math.min(2000,sz.y)),b,{opacity:1}).addTo(LMAP);
   o.on('load',()=>{if(LOVER&&LOVER!==o)LMAP.removeLayer(LOVER);LOVER=o;if(msg.isConnected)msg.remove()})};
  LMAP.on('moveend',sharp);sharp();
+ let tapT=null;LMAP.on('dblclick',()=>{clearTimeout(tapT);tapT=null});
+ LMAP.on('click',e=>{clearTimeout(tapT);tapT=setTimeout(()=>{tapT=null;if(!LMAP)return;
+  if(LMAP.getZoom()<18){LMAP.setView(e.latlng,19);toast('Zoomed in. Tap a tree to pin it.');return}
+  capture(e.latlng)},320)});
 }
 async function geocode(q){
  const tries=[`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q=${encodeURIComponent(q)}`];
@@ -496,7 +505,7 @@ async function findAddr(q){
  if(!ll){toast('Address not found. Try adding city and state.');return}
  LMAP.setView(ll,20);toast('Found it. Frame the lot, then tap "Use this view".');
 }
-async function capture(){
+async function capture(at){
  const j=job();if(!LMAP||!j)return;
  const ctr=LMAP.getCenter(),cp=L.CRS.EPSG3857.project(ctr),b=LMAP.getBounds(),sw=L.CRS.EPSG3857.project(b.getSouthWest()),ne=L.CRS.EPSG3857.project(b.getNorthEast());
  let wm=ne.x-sw.x;wm=Math.min(wm,(ne.y-sw.y)*1200/780);const hm=wm*780/1200;
@@ -504,32 +513,64 @@ async function capture(){
  const mpp=wm/1200*Math.cos(ctr.lat*Math.PI/180); // ground metres per image pixel
  toast('Capturing aerial…');
  let img=url,canRead=false;
- try{const r=await fetch(url);if(!r.ok)throw 0;const bl=await r.blob();img=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(bl)});canRead=true}catch(e){}
- j.img=img;j.canRead=canRead;j.mpp=mpp;j.geo={lat:ctr.lat,lon:ctr.lng,bbox:bb};j.det=[];S.ai=null;S.zoom=1;S.zc=null;
+ try{img=await asDataURL(url);canRead=true}catch(e){}
+ j.img=img;j.canRead=canRead;j.mpp=mpp;j.geo={lat:ctr.lat,lon:ctr.lng,bbox:bb};j.det=[];S.ai=null;S.zoom=1;S.zc=null;delete NIRC[j.id];if(canRead)nirFor(j);
  if(LMAP){LMAP.remove();LMAP=null;LOVER=null}
- try{save()}catch(e){}render(true);toast(canRead?'Aerial captured. Try "Find trees with AI".':'Aerial captured. AI needs the image server to allow reading; pin trees by tapping.');
+ try{save()}catch(e){}render(true);
+ const B=bbLL(j);if(at&&B.contains(at)){const[x,y]=toXY(j,at.lat,at.lng);treeSheet(null,x,y,{lat:at.lat,lng:at.lng});toast('Aerial captured. Set the details for this tree.');return}
+ toast(canRead?'Aerial captured. Try "Find trees with AI".':'Aerial captured. AI needs the image server to allow reading; pin trees by tapping.');
 }
-function detectCanopy(j){
- return new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{
-  const W=1200,H=780,cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');cx.drawImage(im,0,0,W,H);
-  const d=cx.getImageData(0,0,W,H).data,N=W*H,veg=new Uint8Array(N),br=new Float32Array(N),vb=[];
-  for(let i=0,p=0;i<d.length;i+=4,p++){const r=d[i],g=d[i+1],b=d[i+2];br[p]=(r+g+b)/3;if(2*g-r-b>14&&g>r){veg[p]=1;if(p%7===0)vb.push(br[p])}}
-  if(vb.length<300){res([]);return}
-  vb.sort((a,b)=>a-b);const cut=vb[Math.floor(vb.length/2)]*.75; // canopy = clearly darker than the typical green (lawn)
-  const box=(src,rad,fn)=>{const I=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let row=0;for(let x=0;x<W;x++){row+=src[y*W+x];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+row}}
-   const out=new Uint8Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const x0=Math.max(0,x-rad),x1=Math.min(W,x+rad+1),y0=Math.max(0,y-rad),y1=Math.min(H,y+rad+1);const s=I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0];out[y*W+x]=fn(s,(x1-x0)*(y1-y0))?1:0}return out};
-  let m=new Uint8Array(N);for(let p=0;p<N;p++)m[p]=veg[p]&&br[p]<cut?1:0;
-  m=box(m,7,(s,n)=>s>n*.5);m=box(m,2,(s,n)=>s===n);m=box(m,2,(s)=>s>0);
-  const mpp=j.mpp||.3,seen=new Uint8Array(N),out=[],minPx=Math.max(150,Math.round(6/(mpp*mpp)));
-  for(let s0=0;s0<N;s0++){if(!m[s0]||seen[s0])continue;const q=[s0],pts=[];seen[s0]=1;
-   while(q.length){const k=q.pop();pts.push(k);const x=k%W,y=(k/W)|0;if(x>0&&m[k-1]&&!seen[k-1]){seen[k-1]=1;q.push(k-1)}if(x<W-1&&m[k+1]&&!seen[k+1]){seen[k+1]=1;q.push(k+1)}if(y>0&&m[k-W]&&!seen[k-W]){seen[k-W]=1;q.push(k-W)}if(y<H-1&&m[k+W]&&!seen[k+W]){seen[k+W]=1;q.push(k+W)}}
-   if(pts.length<minPx)continue;
-   const area=pts.length*mpp*mpp,k=Math.max(1,Math.min(4,Math.round(area/260)));
-   let cs=Array.from({length:k},(_,i)=>{const p=pts[Math.floor((i+.5)*pts.length/k)];return[p%W,(p/W)|0,0]});
-   for(let it=0;it<6;it++){const acc=cs.map(()=>[0,0,0]);for(let n=0;n<pts.length;n+=3){const p=pts[n],x=p%W,y=(p/W)|0;let bi=0,bd=1e12;for(let i=0;i<cs.length;i++){const dd=(cs[i][0]-x)**2+(cs[i][1]-y)**2;if(dd<bd){bd=dd;bi=i}}acc[bi][0]+=x;acc[bi][1]+=y;acc[bi][2]++}cs=acc.filter(a=>a[2]).map(a=>[a[0]/a[2],a[1]/a[2],a[2]*3])}
-   for(const c of cs){const rpx=Math.sqrt(c[2]/Math.PI),crownFt=2*rpx*mpp*3.281,dbh=Math.max(4,Math.min(60,Math.round(crownFt/1.7)));
-    out.push({x:Math.round(c[0]),y:Math.round(c[1]),r:Math.round(rpx),dbh,ht:Math.min(95,Math.round(18+dbh*1.3)),species:'Unknown',conf:Math.max(55,Math.min(90,Math.round(55+Math.sqrt(c[2])/4)))})}}
-  out.sort((a,b)=>b.r-a.r);const keep=[];for(const o of out){if(!keep.some(k=>Math.hypot(k.x-o.x,k.y-o.y)<.7*(k.r+o.r)))keep.push(o)}out.length=0;out.push(...keep);res(out.slice(0,15).map((g,i)=>({...g,id:100+i})))}catch(e){rej(e)}};im.onerror=rej;im.src=j.img})
+// Finds tree crowns in the captured aerial. Uses NAIP near-infrared when available (leaves reflect it strongly),
+// else visible green. Separates crowns from lawn by texture and darkness, then puts one pin at the middle of each crown.
+// Tree-crown finder. rgb/fc: RGBA byte arrays (W*H*4). fc = NAIP false-colour (R=near-infrared, G=red) or null. mpp = metres per pixel.
+function findCrowns(rgb,fc,W,H,mpp){
+ const N=W*H,L=new Float32Array(N),G=new Float32Array(N),V=fc?new Float32Array(N):null;
+ for(let p=0,i=0;p<N;p++,i+=4){const r=rgb[i],g=rgb[i+1],b=rgb[i+2];L[p]=(r+g+b)/3;G[p]=(2*g-r-b)/(2*g+r+b+1);if(fc){const n=fc[i],rr=fc[i+1];V[p]=(n-rr)/(n+rr+1)}}
+ const box=(src,rad)=>{const I=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let row=0;for(let x=0;x<W;x++){row+=src[y*W+x];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+row}}
+  const o=new Float32Array(N);for(let y=0;y<H;y++){const y0=Math.max(0,y-rad),y1=Math.min(H,y+rad+1);for(let x=0;x<W;x++){const x0=Math.max(0,x-rad),x1=Math.min(W,x+rad+1);o[y*W+x]=(I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0])/((x1-x0)*(y1-y0))}}return o};
+ const otsu=(vals,lo,hi)=>{const B=64,h=new Float64Array(B);let n=0,sum=0;for(const v of vals){const k=Math.max(0,Math.min(B-1,Math.floor((v-lo)/(hi-lo)*B)));h[k]++;n++;sum+=k}
+  let wB=0,sB=0,best=0,bk=-1;for(let k=0;k<B;k++){wB+=h[k];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=k*h[k];const v=wB*wF*(sB/wB-(sum-sB)/wF)**2;if(v>best){best=v;bk=k}}return bk<0?null:lo+(bk+1)*(hi-lo)/B};
+ const pct=(a,q)=>{if(!a.length)return 0;const s=Float32Array.from(a).sort();return s[Math.min(s.length-1,Math.floor(q*s.length))]};
+ // 1. vegetation index: NDVI when the near-infrared image agrees with what looks green, else a visible-green index
+ let VI=G,useNir=false;
+ if(V){let a=0,na=0,b=0,nb=0;for(let p=0;p<N;p+=3){if(G[p]>.06){a+=V[p];na++}else if(G[p]<0){b+=V[p];nb++}}if(na>50&&nb>50&&a/na>b/nb+.08){VI=V;useNir=true}}
+ const r1=Math.max(1,Math.round(.75/mpp));
+ const Vs=box(VI,r1),Ls=box(L,r1),L2=box(L.map(v=>v*v),r1);
+ const samp=[];for(let p=0;p<N;p+=4)samp.push(Vs[p]);
+ const floor=useNir?.08:.03,oc=otsu(samp,-.6,.8);const vcut=Math.max(floor,oc==null?floor:Math.min(oc,useNir?.35:.15));
+ // 2. tree vs lawn: canopy is rough (sunlit leaves next to shadow) and darker than mown grass
+ const T=new Float32Array(N),veg=new Uint8Array(N),vt=[],vl=[];
+ for(let p=0;p<N;p++){T[p]=Math.sqrt(Math.max(0,L2[p]-Ls[p]*Ls[p]))/(Ls[p]+12);if(Vs[p]>vcut){veg[p]=1;if(p%3===0){vt.push(T[p]);vl.push(Ls[p])}}}
+ if(vt.length<200/(mpp*mpp)*.0+60)return {crowns:[],useNir,canopyFrac:0};
+ const tq=pct(vt,.5),tcut=Math.max(.07,Math.min(tq,otsu(vt,0,.5)??tq)),lawnL=pct(vl,.8);
+ // shadows next to canopy read as "not vegetation" in visible light; let dark pixels touching canopy join it
+ let m=new Uint8Array(N);for(let p=0;p<N;p++)m[p]=veg[p]&&(T[p]>tcut||Ls[p]<lawnL*.78)?1:0;
+ const rc=Math.max(1,Math.round(.9/mpp));
+ let f=box(m,rc);for(let p=0;p<N;p++)m[p]=f[p]>.5?1:0;           // smooth / fill holes
+ // 3. crown centres: distance from the canopy edge peaks in the middle of each crown
+ const DT=new Float32Array(N);for(let p=0;p<N;p++)DT[p]=m[p]?1e9:0;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x;if(!DT[p])continue;let v=Math.min(DT[p],1+Math.min(x,y,W-1-x,H-1-y));
+  if(x>0)v=Math.min(v,DT[p-1]+1);if(y>0){v=Math.min(v,DT[p-W]+1);if(x>0)v=Math.min(v,DT[p-W-1]+1.414);if(x<W-1)v=Math.min(v,DT[p-W+1]+1.414)}DT[p]=v}
+ for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const p=y*W+x;if(!DT[p])continue;let v=DT[p];
+  if(x<W-1)v=Math.min(v,DT[p+1]+1);if(y<H-1){v=Math.min(v,DT[p+W]+1);if(x<W-1)v=Math.min(v,DT[p+W+1]+1.414);if(x>0)v=Math.min(v,DT[p+W-1]+1.414)}DT[p]=v}
+ const Ds=box(DT,1),R=Math.max(1,Math.round(1.5/mpp)),minR=1.3/mpp,cand=[];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x,v=Ds[p];if(!m[p]||DT[p]<minR)continue;let ok=true;
+  for(let dy=-R;dy<=R&&ok;dy++){const yy=y+dy;if(yy<0||yy>=H)continue;for(let dx=-R;dx<=R;dx++){const xx=x+dx;if(xx<0||xx>=W)continue;const q=yy*W+xx;if(Ds[q]>v||(Ds[q]===v&&q<p)){ok=false;break}}}
+  if(ok)cand.push({x,y,d:DT[p]})}
+ // one pin per crown: drop a centre that sits inside a bigger crown already kept
+ cand.sort((a,b)=>b.d-a.d);const peaks=[];
+ for(const c of cand)if(!peaks.some(k=>Math.hypot(k.x-c.x,k.y-c.y)<Math.max(k.d,c.d)*1.05))peaks.push(c);
+ let canopy=0;for(let p=0;p<N;p++)canopy+=m[p];
+ const crowns=peaks.map(k=>{const rpx=k.d*1.15;return{x:k.x,y:k.y,r:rpx,crownM:2*rpx*mpp}});
+ return {crowns,useNir,canopyFrac:canopy/N,vcut,tcut};
+}
+function pixelsOf(src,W,H){return new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,W,H);res(cx.getImageData(0,0,W,H).data)}catch(e){rej(e)}};im.onerror=rej;im.src=src})}
+async function detectCanopy(j,nirSrc){
+ const mpp0=j.mpp||.3,s=Math.max(1,Math.round(.3/mpp0)),W=Math.round(1200/s),H=Math.round(780/s),mpp=mpp0*s; // work at about 0.3 m per pixel
+ const rgb=await pixelsOf(j.img,W,H);let fc=null;if(nirSrc){try{fc=await pixelsOf(nirSrc,W,H)}catch(e){}}
+ const {crowns,useNir}=findCrowns(rgb,fc,W,H,mpp);j.nirUsed=useNir;
+ return crowns.slice(0,30).map((c,i)=>{const crownFt=c.crownM*3.281,dbh=Math.max(4,Math.min(60,Math.round(crownFt/1.7)));
+  return{x:Math.round(c.x*s),y:Math.round(c.y*s),r:Math.round(c.r*s),dbh,ht:Math.min(95,Math.round(18+dbh*1.3)),species:'Unknown',conf:Math.max(55,Math.min(88,Math.round((useNir?62:55)+c.crownM*1.6))),id:100+i}});
 }
 
 // ---------- live estimate map: geolocated pins on real imagery ----------
@@ -550,13 +591,13 @@ function initEstMap(j){
  let filled=false;j.trees.forEach(t=>{if(t.lat==null){[t.lat,t.lng]=toLL(j,t.x,t.y);filled=true}});if(filled)save();
  j.trees.forEach((t,i)=>{
   L.circle([t.lat,t.lng],{radius:crownM(t),color:'#D4EE3A',weight:2,fillOpacity:.14,dashArray:t.accepted===false?'6 5':null,interactive:false}).addTo(EMAP);
-  const m=L.marker([t.lat,t.lng],{icon:pinIcon(i,t,fresh.has(i),ord.indexOf(i)),draggable:draft,title:`Tree ${i+1}: ${t.work}, ${t.species}`,riseOnHover:true}).addTo(EMAP);
+  const m=L.marker([t.lat,t.lng],{icon:pinIcon(i,t,fresh.has(i),ord.indexOf(i)),draggable:draft,title:`Tree ${i+1}: ${t.work}, ${spN(t.species)}`,riseOnHover:true}).addTo(EMAP);
   m.on('click',()=>{if(draft)treeSheet(i)});
   m.on('dragend',()=>{const ll=m.getLatLng();t.lat=ll.lat;t.lng=ll.lng;[t.x,t.y]=toXY(j,ll.lat,ll.lng);save();render();toast(`Tree ${i+1} moved`)});
  });
  if(draft&&S.ai&&S.ai.job===j.id)S.ai.list.forEach((g,n)=>{const[la,ln]=toLL(j,g.x,g.y);
   const c=L.circle([la,ln],{radius:Math.max(1.5,g.r*(j.mpp||.3)),color:'#D4EE3A',weight:3,dashArray:'8 6',fillOpacity:.08}).addTo(EMAP);
-  c.bindTooltip(`${g.species} · ${g.conf}%`,{permanent:true,direction:'top',className:'gtip'});
+  c.bindTooltip(`Tree crown · ${g.conf}%`,{permanent:S.ai.list.length<=8,direction:'top',className:'gtip'});
   c.on('click',e=>{L.DomEvent.stopPropagation(e);S.ai.list.splice(n,1);treeSheet(null,g.x,g.y,{species:g.species,dbh:g.dbh,height:g.ht,ai:true,lat:la,lng:ln})})});
  if(draft)EMAP.on('click',e=>{const{lat,lng}=e.latlng;const[x,y]=toXY(j,lat,lng);const near=treesOf(j).find(g=>Math.hypot(g.x-x,g.y-y)<g.r);
   treeSheet(null,x,y,Object.assign({lat,lng},near?{species:near.species,dbh:near.dbh,height:near.ht}:{}))});
@@ -617,19 +658,19 @@ function vEst(){
   <div class="mtools">${draft?`<button class="chip vis" data-ai>${I.spark} Find trees with AI</button><span class="chip">${live?'Tap to pin · drag to adjust':'Tap a tree to pin it'}</span>${live?`<button class="chip" data-gps>${ic('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/>',16)} Pin where I'm standing</button>`:''}`:'<span class="chip">Locked: proposal sent</span>'}${j.img&&draft?'<button class="chip" data-changeprop>Change property</button>':''}<span class="chip" style="margin-left:auto">${j.img?'USGS NAIP aerial':'Rendered demo aerial'}</span></div>
   <div class="zoom"><button data-zoom="1" aria-label="Zoom in">+</button><button data-zoom="-1" aria-label="Zoom out">−</button></div>${live?'':j.img?`<div class="scale">~${Math.round(1200*j.mpp*3.281/(S.zoom||1))} ft across</div>`:'<div class="scale">50 ft<i></i></div>'}</div>
   <p class="note">${j.img?NAIP_CREDIT+'. Saved with the job so the crew can open it offline.':'Demo property: a rendered aerial image. Start a new estimate to use real USGS aerial imagery of any US address.'}</p></div>
-  <div>${S.ai&&S.ai.job===j.id&&S.ai.list.length?`<div class="ai-panel"><b style="display:flex;gap:8px;align-items:center;color:var(--vis)">${I.spark} ${S.ai.list.length} trees found</b><p>${j.img?'Size estimated from crown spread on the aerial. Set species and check each one on site.':'Species and size estimated from canopy shape and spread. Check each one on site.'}</p><div style="display:flex;gap:8px"><button class="btn vis sm" data-aiok>Add all ${S.ai.list.length}</button><button class="btn sm" style="background:#302C23" data-aino>Dismiss</button></div></div>`:''}
+  <div>${S.ai&&S.ai.job===j.id&&S.ai.list.length?`<div class="ai-panel"><b style="display:flex;gap:8px;align-items:center;color:var(--vis)">${I.spark} ${S.ai.list.length} trees found</b><p>${j.img?'Crown size from the aerial. Aerial photos can\'t show species, so set it on site.':'Species and size estimated from canopy shape and spread. Check each one on site.'}</p><div style="display:flex;gap:8px"><button class="btn vis sm" data-aiok>Add all ${S.ai.list.length}</button><button class="btn sm" style="background:#302C23" data-aino>Dismiss</button></div></div>`:''}
   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Line items</h3><span class="sub" style="margin:0">${items.length} tree${items.length===1?'':'s'}</span></div>
-   <div class="items">${items.length?items.map((t,i)=>`<div class="it" data-tree="${i}" style="animation-delay:${i*40}ms"><div class="num">${i+1}</div><div class="nfo"><b>${t.work} · ${t.species}</b><small>${t.dbh}" DBH · ${t.height} ft · ${t.health}</small><div style="display:flex;gap:6px;margin-top:4px">${t.ai?'<span class="tag t-ai">AI</span>':''}${t.optional?'<span class="tag t-opt">Option</span>':''}${t.note?'<span class="tag t-draft">Voice note</span>':''}</div></div><div class="price">${money(t.price)}</div></div>`).join(''):`<div class="empty">No trees yet. Tap <b>Find trees with AI</b> or tap a canopy on the map.</div>`}</div>
+   <div class="items">${items.length?items.map((t,i)=>`<div class="it" data-tree="${i}" style="animation-delay:${i*40}ms"><div class="num">${i+1}</div><div class="nfo"><b>${t.work} · ${spN(t.species)}</b><small>${t.dbh}" DBH · ${t.height} ft · ${t.health}</small><div style="display:flex;gap:6px;margin-top:4px">${t.ai?'<span class="tag t-ai">AI</span>':''}${t.optional?'<span class="tag t-opt">Option</span>':''}${t.note?'<span class="tag t-draft">Voice note</span>':''}</div></div><div class="price">${money(t.price)}</div></div>`).join(''):`<div class="empty">No trees yet. Tap <b>Find trees with AI</b> or tap a canopy on the map.</div>`}</div>
    <div class="total"><span>Total</span><span data-count="${tot}">${money(tot)}</span></div>
    <div class="sub" style="font-size:13px">${Math.round(items.reduce((a,t)=>a+HRS[t.work](t.dbh),0)*10)/10} crew-hours estimated${S.storm?' · storm rate ×1.5':''}</div>
    ${draft?`<button class="btn vis" style="width:100%;margin-top:14px" data-go="prop" ${items.length?'':'disabled'}>Build proposal →</button>`:`<button class="btn" style="width:100%;margin-top:14px" data-go="prop">Open proposal</button>`}</div></div></div>`;
 }
 function emptyPick(t,s,to,lbl){return `<div class="head"><div><h1>${t}</h1><div class="sub">${s}</div></div></div><div class="card"><button class="btn vis" data-go="${to}">${lbl}</button></div>`}
 function treeSheet(i,x,y,preset){
- const j=job();const t=i!=null?{...j.trees[i]}:Object.assign({x,y,species:'Live Oak',dbh:24,height:45,health:'Good',work:'Crown clean',note:'',photos:1,optional:false,accepted:true},preset||{});
+ const j=job();const t=i!=null?{...j.trees[i]}:Object.assign({x,y,species:j.img?'Unknown':'Live Oak',dbh:24,height:45,health:'Good',work:'Crown clean',note:'',photos:1,optional:false,accepted:true},preset||{});
  const v=document.createElement('div');v.className='veil';
  const draw=()=>{t.price=priceOf(t);v.innerHTML=`<div class="sheet" role="dialog" aria-label="Tree details"><div class="grab"></div><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:22px">${i!=null?'Tree '+(i+1):'New tree'}</h2><button class="btn ghost sm" data-x>Close</button></div>
-  <label class="f" for="tsp">Species</label><select class="in" id="tsp">${SPECIES.map(s=>`<option ${s===t.species?'selected':''}>${s}</option>`).join('')}</select>
+  <label class="f" for="tsp">Species</label><select class="in" id="tsp">${SPECIES.map(s=>`<option value="${s}" ${s===t.species?'selected':''}>${s==='Unknown'?'Unknown, confirm on site':s}</option>`).join('')}</select>
   <div class="two"><div><label class="f" for="tdbh">Trunk diameter, DBH (in)</label><input class="in" id="tdbh" type="number" inputmode="numeric" min="2" max="80" value="${t.dbh}"></div><div><label class="f" for="tht">Height (ft)</label><input class="in" id="tht" type="number" inputmode="numeric" min="5" max="150" value="${t.height}"></div></div>
   <label class="f">Health</label><div class="seg" data-seg="health">${HEALTH.map(h=>`<button class="${h===t.health?'on':''}" data-v="${h}">${h}</button>`).join('')}</div>
   <label class="f">Work</label><div class="seg" data-seg="work">${Object.keys(WORK).map(w=>`<button class="${w===t.work?'on':''}" data-v="${w}">${w}</button>`).join('')}</div>
@@ -654,7 +695,7 @@ function runAI(){
  const j=job();const box=document.getElementById('mapbox');if(!box)return;
  if(j.img){if(!j.canRead){toast('This browser blocked reading the image. Tap trees to pin them.');return}
   const sc=document.createElement('div');sc.className='scan';box.appendChild(sc);toast('Scanning canopy…');const t0=Date.now();
-  detectCanopy(j).then(list=>{list=list.filter(g=>!j.trees.some(t=>Math.hypot(t.x-g.x,t.y-g.y)<Math.max(20,g.r)));j.det=list;setTimeout(()=>{sc.remove();S.ai={job:j.id,list};save();render();toast(list.length?list.length+' canopies found. Check each on site.':'No tree canopies found in this view')},Math.max(0,1600-(Date.now()-t0)))}).catch(()=>{sc.remove();toast('Could not read the image for AI. Tap trees to pin them.')});return}
+  nirFor(j).then(nir=>detectCanopy(j,nir)).then(list=>{list=list.filter(g=>!j.trees.some(t=>Math.hypot(t.x-g.x,t.y-g.y)<Math.max(20,g.r)));j.det=list;setTimeout(()=>{sc.remove();S.ai={job:j.id,list};save();render();toast(list.length?`${list.length} tree crown${list.length===1?'':'s'} found${j.nirUsed?' (near-infrared)':''}. Check each on site.`:'No tree crowns found here. Tap trees to pin them.')},Math.max(0,1600-(Date.now()-t0)))}).catch(()=>{sc.remove();toast('Could not read the image for AI. Tap trees to pin them.')});return}
  const sc=document.createElement('div');sc.className='scan';box.appendChild(sc);
  toast('Scanning canopy…');
  setTimeout(()=>{sc.remove();const list=TREES.filter(g=>!j.trees.some(t=>Math.hypot(t.x-g.x,t.y-g.y)<g.r)).map(g=>({...g,conf:CONF[(g.id-1)%CONF.length]}));S.ai={job:j.id,list};save();render();toast(list.length?list.length+' trees found':'No new trees found')},1650);
@@ -667,14 +708,14 @@ function vProp(){
  const office=`<div class="doc"><div class="dh"><div><h2 style="font-size:24px">Tree care proposal</h2><div class="sub">${j.id} · Dec 9, 2026 · Valid 30 days</div></div><div style="text-align:right"><b>Sam's Tree Co.</b><div class="sub" style="margin:0">ISA Certified Arborist · Licensed and insured</div></div></div>
   <div class="two"><div><b>${esc(j.client)}</b><div class="sub" style="margin:0">${esc(j.addr)}</div></div><div style="text-align:right"><span class="tag t-${j.status}">${j.status}</span></div></div>
   <div style="border-radius:16px;overflow:hidden;margin-top:16px">${mapSVG(j,'thumb')}</div>
-  <table class="t prop"><tr><th>#</th><th>Tree</th><th>Work</th><th class="r">Price</th></tr>${j.trees.map((t,i)=>`<tr style="${t.accepted===false?'opacity:.45;text-decoration:line-through':''}"><td>${i+1}</td><td><b>${t.species}</b><div class="sub" style="margin:0;font-size:13px">${t.dbh}" DBH · ${t.height} ft · ${t.health}</div></td><td>${t.work}${t.optional?' <span class="tag t-opt">Option</span>':''}${t.note?`<div class="sub" style="margin:2px 0 0;font-size:13px">${esc(t.note)}</div>`:''}</td><td class="r">${money(t.price)}</td></tr>`).join('')}
+  <table class="t prop"><tr><th>#</th><th>Tree</th><th>Work</th><th class="r">Price</th></tr>${j.trees.map((t,i)=>`<tr style="${t.accepted===false?'opacity:.45;text-decoration:line-through':''}"><td>${i+1}</td><td><b>${spN(t.species)}</b><div class="sub" style="margin:0;font-size:13px">${t.dbh}" DBH · ${t.height} ft · ${t.health}</div></td><td>${t.work}${t.optional?' <span class="tag t-opt">Option</span>':''}${t.note?`<div class="sub" style="margin:2px 0 0;font-size:13px">${esc(t.note)}</div>`:''}</td><td class="r">${money(t.price)}</td></tr>`).join('')}
   <tr><td colspan="3" class="r"><b>Total</b></td><td class="r price" style="font-size:20px">${money(tot)}</td></tr></table>
   <p class="sub" style="font-size:13.5px">Includes cleanup and debris haul-off. Work to ANSI A300 pruning standards.</p>
   ${done?`<div class="paid-mark">${ic('<path d="M5 12.5 10 17 19 7"/>',26)} Signed by ${esc(j.client)} · ${j.signedAt||'Dec 9, 2026'}</div>`:''}</div>`;
  const phone=`<div class="phone"><div class="scr"><div class="notch"></div><div class="pst"><span>9:41</span><span>5G</span></div><div class="pbody">
   <div style="display:flex;align-items:center;gap:10px;margin:8px 2px 12px"><div class="mark" style="width:34px;height:34px;border-radius:10px">${I.tree.replace('width="22" height="22"','width="18" height="18"')}</div><div><b>Sam's Tree Co.</b><div class="sub" style="margin:0;font-size:12px">Proposal for ${esc(j.client)}</div></div></div>
   <div style="border-radius:16px;overflow:hidden">${mapSVG(j,'thumb')}</div>
-  <div class="pcard" style="margin-top:12px">${j.trees.map((t,i)=>`<div class="task" ${t.optional&&!done?`data-pick-opt="${i}"`:''} style="cursor:${t.optional?'pointer':'default'}"><div class="num">${i+1}</div><div style="flex:1"><b style="font-size:14px">${t.work}</b><div class="sub" style="margin:0;font-size:12.5px">${t.species}${t.optional?' · optional':''}</div></div>${t.optional?`<div class="sw ${t.accepted!==false?'on':''}"></div>`:`<b style="font-size:14px">${money(t.price)}</b>`}</div>`).join('')}
+  <div class="pcard" style="margin-top:12px">${j.trees.map((t,i)=>`<div class="task" ${t.optional&&!done?`data-pick-opt="${i}"`:''} style="cursor:${t.optional?'pointer':'default'}"><div class="num">${i+1}</div><div style="flex:1"><b style="font-size:14px">${t.work}</b><div class="sub" style="margin:0;font-size:12.5px">${spN(t.species)}${t.optional?' · optional':''}</div></div>${t.optional?`<div class="sw ${t.accepted!==false?'on':''}"></div>`:`<b style="font-size:14px">${money(t.price)}</b>`}</div>`).join('')}
    <div class="total" style="font-size:20px"><span>Total</span><span>${money(tot)}</span></div></div>
   ${j.status==='sent'?`<div class="pcard"><b>Sign to approve</b><canvas id="sig" style="width:100%;height:120px;display:block;background:var(--paper);border-radius:12px;margin-top:8px;touch-action:none"></canvas><button class="bigbtn" data-approve>Approve ${money(tot)}</button><button class="btn ghost sm" style="margin-top:8px" data-clear>Clear signature</button></div>`:done?`<div class="paid-mark">${ic('<path d="M5 12.5 10 17 19 7"/>',24)} Approved. Thank you!</div>`:''}
  </div></div></div>`;
@@ -699,7 +740,7 @@ function vCrew(){
  else{const c=CREWS.find(c=>c.id===j.crew)||CREWS[0];const left=accepted(j).filter(t=>!t.done).length;
   body=`<div class="pcard"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(j.client)}</b><span class="tag t-${j.status}">${j.status==='scheduled'?'in progress':j.status}</span></div><div class="sub" style="margin:0;font-size:13px">${esc(j.addr)} · ${c.name}</div>
   <div style="border-radius:14px;overflow:hidden;margin-top:10px">${mapSVG(j,'thumb')}</div>
-  ${accepted(j).map(t=>{const i=j.trees.indexOf(t);return `<div class="task" data-task="${i}"><div class="ck ${t.done?'on':''}">${t.done?I.tick:''}</div><div style="flex:1"><b style="font-size:14.5px">${i+1}. ${t.work}</b><div class="sub" style="margin:0;font-size:12.5px">${t.species} · ${t.dbh}" DBH</div></div>${t.done?`<span class="ph" style="width:40px;height:40px;background-image:url(${aerOf(j)});background-size:700%;background-position:${Math.round(t.x/12)}% ${Math.round(t.y/7.8)}%"></span>`:''}</div>`}).join('')}
+  ${accepted(j).map(t=>{const i=j.trees.indexOf(t);return `<div class="task" data-task="${i}"><div class="ck ${t.done?'on':''}">${t.done?I.tick:''}</div><div style="flex:1"><b style="font-size:14.5px">${i+1}. ${t.work}</b><div class="sub" style="margin:0;font-size:12.5px">${spN(t.species)} · ${t.dbh}" DBH</div></div>${t.done?`<span class="ph" style="width:40px;height:40px;background-image:url(${aerOf(j)});background-size:700%;background-position:${Math.round(t.x/12)}% ${Math.round(t.y/7.8)}%"></span>`:''}</div>`}).join('')}
   ${j.status==='scheduled'?`<button class="bigbtn" data-complete ${left?'disabled':''}>${left?left+' to go':'Finish job and send photo report'}</button>`:'<button class="bigbtn dark" data-go="inv">See invoice</button>'}</div>`}
  return `${stepper()}<div class="head"><div><h1>Crew app</h1><div class="sub">What the crew lead sees on site. Turn the signal off and keep working.</div></div></div>
  <div style="display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start"><div class="phone"><div class="scr"><div class="notch"></div><div class="pst"><span>9:41</span><span>${on?'5G':'No service'}</span></div>
@@ -716,7 +757,7 @@ function vInv(){
  return `${stepper()}<div class="head"><div><h1>Invoices</h1><div class="sub">Created the moment the crew finishes. Paid on the spot, or by text link.</div></div></div>
  <div class="split inv"><div class="card" style="padding:8px">${list.map(x=>`<div class="leadrow" data-inv="${x.id}" style="${x.id===j.id?'background:var(--paper)':''}"><div style="flex:1"><b>${esc(x.client)}</b><div class="sub" style="margin:0;font-size:13px">INV-${x.id.slice(2)}</div></div><div style="text-align:right"><div class="price">${money(totalOf(x))}</div><span class="tag t-${x.status}">${x.status==='done'?'due':x.status}</span></div></div>`).join('')}</div>
  <div class="doc"><div class="dh"><div><h2 style="font-size:24px">INV-${j.id.slice(2)}</h2><div class="sub">${esc(j.client)} · ${esc(j.addr)}</div></div><div style="text-align:right"><div class="sub" style="margin:0">Amount due</div><div style="font-family:var(--disp);font-size:34px;font-weight:700">${paid?'$0':money(tot)}</div></div></div>
- ${j.trees.length?`<table class="t"><tr><th>Work</th><th class="r">Amount</th></tr>${accepted(j).map(t=>`<tr><td>${t.work} · ${t.species}</td><td class="r">${money(t.price)}</td></tr>`).join('')}</table><p class="sub" style="font-size:13.5px">Before and after photos were sent to the client when the crew finished.</p>`:`<p class="sub">Tree work as proposed · ${money(tot)}</p>`}
+ ${j.trees.length?`<table class="t"><tr><th>Work</th><th class="r">Amount</th></tr>${accepted(j).map(t=>`<tr><td>${t.work} · ${spN(t.species)}</td><td class="r">${money(t.price)}</td></tr>`).join('')}</table><p class="sub" style="font-size:13.5px">Before and after photos were sent to the client when the crew finished.</p>`:`<p class="sub">Tree work as proposed · ${money(tot)}</p>`}
  ${paid?`<div class="paid-mark">${ic('<path d="M5 12.5 10 17 19 7"/>',28)}<div>Paid by card · receipt sent<br><span style="font-weight:500;display:flex;align-items:center;gap:6px">${I.qb} Recorded in QuickBooks Online</span></div></div>`:
  `<div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn vis" data-pay="${j.id}">${I.bolt} Tap to pay on phone · ${money(tot)}</button><button class="btn ghost" data-toast="Pay link texted to ${esc(j.client)}">${I.send} Text a pay link</button></div><p class="note">Payments in the demo are simulated. The product uses Stripe; card details never touch our servers.</p>`}</div></div>`;
 }
