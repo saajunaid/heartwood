@@ -252,7 +252,17 @@ table.t{width:100%;border-collapse:collapse;margin-top:14px}
 .scroll{overflow-x:auto}
 .lmap{height:min(62vh,560px);border-radius:16px;overflow:hidden;position:relative;background:#2B2A22}
 .lmap-msg{position:absolute;inset:0;display:grid;place-items:center;color:#EFEADC;z-index:500;padding:24px;text-align:center;font-weight:600}
-.findbar{display:flex;gap:10px}.findbar .in{flex:1}
+.findbar{display:flex;gap:10px}
+.emap{height:min(66vh,600px);background:#2B2A22}
+.mapbox .mtools,.mapbox .zoom{z-index:1001}
+.lpin-wrap{background:none;border:0}
+.lpin{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--vis);border:2.5px solid var(--bark);display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.35);cursor:grab}
+.lpin span{transform:rotate(45deg);font-weight:700;font-size:14px;color:var(--bark)}
+.lpin.done{background:var(--leaf)}.lpin.done span{color:#fff}.lpin.opt{background:#FFF1D6}
+.pin-drop{animation:ldrop .55s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes ldrop{from{opacity:0;transform:translateY(-40px) rotate(-45deg)}to{opacity:1;transform:rotate(-45deg)}}
+.gtip{background:var(--bark);color:var(--vis);border:0;font-weight:700;border-radius:12px;box-shadow:none;padding:4px 10px}
+.gtip::before{display:none}.findbar .in{flex:1}
 .leaflet-container{font-family:var(--body)}
 .split.l2{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
 .split.inv{grid-template-columns:300px minmax(0,1fr)}
@@ -310,6 +320,10 @@ details.faq p{margin:0 0 14px;color:var(--muted)}
  .head{align-items:flex-start}
  .tabs{width:100%}.tabs button{flex:1}
  .ghero{padding:22px}
+ .mapbox{display:flex;flex-direction:column}
+ .mapbox .mtools{position:static;order:-1;padding:10px;background:var(--bark);gap:6px}
+ .mapbox .mtools .chip{padding:7px 10px;font-size:12.5px}
+ .emap{height:58vh}
  .t.prop th:first-child,.t.prop td:first-child{display:none}
  .t{font-size:14px}
 }
@@ -518,6 +532,46 @@ function detectCanopy(j){
   out.sort((a,b)=>b.r-a.r);const keep=[];for(const o of out){if(!keep.some(k=>Math.hypot(k.x-o.x,k.y-o.y)<.7*(k.r+o.r)))keep.push(o)}out.length=0;out.push(...keep);res(out.slice(0,15).map((g,i)=>({...g,id:100+i})))}catch(e){rej(e)}};im.onerror=rej;im.src=j.img})
 }
 
+// ---------- live estimate map: geolocated pins on real imagery ----------
+let EMAP=null;
+const bbLL=j=>{const b=j.geo.bbox;return L.latLngBounds(L.CRS.EPSG3857.unproject(L.point(b[0],b[1])),L.CRS.EPSG3857.unproject(L.point(b[2],b[3])))};
+function toXY(j,lat,lng){const b=j.geo.bbox,p=L.CRS.EPSG3857.project(L.latLng(lat,lng));return[Math.round((p.x-b[0])/(b[2]-b[0])*1200),Math.round((b[3]-p.y)/(b[3]-b[1])*780)]}
+function toLL(j,x,y){const b=j.geo.bbox,ll=L.CRS.EPSG3857.unproject(L.point(b[0]+x/1200*(b[2]-b[0]),b[3]-y/780*(b[3]-b[1])));return[ll.lat,ll.lng]}
+const crownM=t=>Math.max(1.5,t.dbh*1.7/2*.3048); // rough crown radius from trunk size
+function pinIcon(i,t,isNew,order){return L.divIcon({className:'lpin-wrap',html:`<div class="lpin ${t.done?'done':''} ${t.optional?'opt':''} ${isNew?'pin-drop':''}" style="animation-delay:${Math.max(0,order)*90}ms"><span>${i+1}</span></div>`,iconSize:[34,34],iconAnchor:[17,41]})}
+function initEstMap(j){
+ const el=document.getElementById('emap');if(!el||!window.L||!j||!j.geo)return;
+ const draft=j.status==='draft',B=bbLL(j),ord=[...fresh];
+ EMAP=L.map(el,{zoomControl:false,maxZoom:21,zoomSnap:.25,attributionControl:true});
+ if(S.ez&&S.ez.job===j.id)EMAP.setView(S.ez.c,S.ez.z);else EMAP.fitBounds(B);
+ L.tileLayer(NAIP_TILES,{maxNativeZoom:16,maxZoom:21,attribution:'USGS / USDA NAIP'}).addTo(EMAP);
+ L.imageOverlay(j.img,B,{interactive:false}).addTo(EMAP);
+ L.control.scale({imperial:true,metric:false,position:'bottomleft'}).addTo(EMAP);
+ let filled=false;j.trees.forEach(t=>{if(t.lat==null){[t.lat,t.lng]=toLL(j,t.x,t.y);filled=true}});if(filled)save();
+ j.trees.forEach((t,i)=>{
+  L.circle([t.lat,t.lng],{radius:crownM(t),color:'#D4EE3A',weight:2,fillOpacity:.14,dashArray:t.accepted===false?'6 5':null,interactive:false}).addTo(EMAP);
+  const m=L.marker([t.lat,t.lng],{icon:pinIcon(i,t,fresh.has(i),ord.indexOf(i)),draggable:draft,title:`Tree ${i+1}: ${t.work}, ${t.species}`,riseOnHover:true}).addTo(EMAP);
+  m.on('click',()=>{if(draft)treeSheet(i)});
+  m.on('dragend',()=>{const ll=m.getLatLng();t.lat=ll.lat;t.lng=ll.lng;[t.x,t.y]=toXY(j,ll.lat,ll.lng);save();render();toast(`Tree ${i+1} moved`)});
+ });
+ if(draft&&S.ai&&S.ai.job===j.id)S.ai.list.forEach((g,n)=>{const[la,ln]=toLL(j,g.x,g.y);
+  const c=L.circle([la,ln],{radius:Math.max(1.5,g.r*(j.mpp||.3)),color:'#D4EE3A',weight:3,dashArray:'8 6',fillOpacity:.08}).addTo(EMAP);
+  c.bindTooltip(`${g.species} · ${g.conf}%`,{permanent:true,direction:'top',className:'gtip'});
+  c.on('click',e=>{L.DomEvent.stopPropagation(e);S.ai.list.splice(n,1);treeSheet(null,g.x,g.y,{species:g.species,dbh:g.dbh,height:g.ht,ai:true,lat:la,lng:ln})})});
+ if(draft)EMAP.on('click',e=>{const{lat,lng}=e.latlng;const[x,y]=toXY(j,lat,lng);const near=treesOf(j).find(g=>Math.hypot(g.x-x,g.y-y)<g.r);
+  treeSheet(null,x,y,Object.assign({lat,lng},near?{species:near.species,dbh:near.dbh,height:near.ht}:{}))});
+ EMAP.on('moveend',()=>{if(EMAP)S.ez={job:j.id,c:[EMAP.getCenter().lat,EMAP.getCenter().lng],z:EMAP.getZoom()}});
+}
+function gpsPin(){
+ const j=job();if(!j||!j.geo||!window.L)return;
+ if(!navigator.geolocation){toast('Location is not available on this device');return}
+ toast('Getting your location…');
+ navigator.geolocation.getCurrentPosition(p=>{const{latitude:lat,longitude:lng,accuracy}=p.coords,B=bbLL(j);
+  if(!B.contains([lat,lng])){const ft=Math.round(L.latLng(lat,lng).distanceTo(B.getCenter())*3.281);toast(ft>5280?`You're ${(ft/5280).toFixed(1)} miles from this property`:`You're ${ft} ft outside the captured area`);return}
+  const[x,y]=toXY(j,lat,lng);treeSheet(null,x,y,{lat,lng});toast(`Pinned where you're standing (±${Math.round(accuracy*3.281)} ft)`)},
+  e=>toast(e.code===1?'Location permission denied':'Could not get your location'),{enableHighAccuracy:true,timeout:10000,maximumAge:0});
+}
+
 // ---------- views ----------
 function vToday(){
  const open=S.jobs.filter(j=>['draft','sent'].includes(j.status)),pend=open.reduce((a,j)=>a+totalOf(j),0);
@@ -557,11 +611,11 @@ function vLeads(){
 function vEst(){
  const j=job();if(!j||!j.trees)return emptyPick('Estimate','Start from a lead to build a map estimate.','leads','Open leads');
  if(j.status==='draft'&&!j.img&&!j.useDemo&&!j.trees.length)return vFind(j);
- const items=j.trees;const tot=totalOf(j);const draft=j.status==='draft';
+ const items=j.trees;const tot=totalOf(j);const draft=j.status==='draft';const live=!!(j.img&&j.geo&&window.L);
  return `${stepper()}<div class="head"><div><h1>${esc(j.client)}</h1><div class="sub">${j.id} · ${esc(j.addr)}</div></div><span class="tag t-${j.status}">${j.status}</span></div>
- <div class="est"><div><div class="mapbox" id="mapbox">${mapSVG(j,'edit')}
-  <div class="mtools">${draft?`<button class="chip vis" data-ai>${I.spark} Find trees with AI</button><span class="chip">Tap a tree to pin it</span>`:'<span class="chip">Locked: proposal sent</span>'}${j.img&&draft?'<button class="chip" data-changeprop>Change property</button>':''}<span class="chip" style="margin-left:auto">${j.img?'USGS NAIP aerial':'Rendered demo aerial'}</span></div>
-  <div class="zoom"><button data-zoom="1" aria-label="Zoom in">+</button><button data-zoom="-1" aria-label="Zoom out">−</button></div>${j.img?`<div class="scale">~${Math.round(1200*j.mpp*3.281/(S.zoom||1))} ft across</div>`:'<div class="scale">50 ft<i></i></div>'}</div>
+ <div class="est"><div><div class="mapbox" id="mapbox">${live?'<div id="emap" class="emap" aria-label="Aerial map. Tap to pin a tree; drag a pin to move it."></div>':mapSVG(j,'edit')}
+  <div class="mtools">${draft?`<button class="chip vis" data-ai>${I.spark} Find trees with AI</button><span class="chip">${live?'Tap to pin · drag to adjust':'Tap a tree to pin it'}</span>${live?`<button class="chip" data-gps>${ic('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/>',16)} Pin where I'm standing</button>`:''}`:'<span class="chip">Locked: proposal sent</span>'}${j.img&&draft?'<button class="chip" data-changeprop>Change property</button>':''}<span class="chip" style="margin-left:auto">${j.img?'USGS NAIP aerial':'Rendered demo aerial'}</span></div>
+  <div class="zoom"><button data-zoom="1" aria-label="Zoom in">+</button><button data-zoom="-1" aria-label="Zoom out">−</button></div>${live?'':j.img?`<div class="scale">~${Math.round(1200*j.mpp*3.281/(S.zoom||1))} ft across</div>`:'<div class="scale">50 ft<i></i></div>'}</div>
   <p class="note">${j.img?NAIP_CREDIT+'. Saved with the job so the crew can open it offline.':'Demo property: a rendered aerial image. Start a new estimate to use real USGS aerial imagery of any US address.'}</p></div>
   <div>${S.ai&&S.ai.job===j.id&&S.ai.list.length?`<div class="ai-panel"><b style="display:flex;gap:8px;align-items:center;color:var(--vis)">${I.spark} ${S.ai.list.length} trees found</b><p>${j.img?'Size estimated from crown spread on the aerial. Set species and check each one on site.':'Species and size estimated from canopy shape and spread. Check each one on site.'}</p><div style="display:flex;gap:8px"><button class="btn vis sm" data-aiok>Add all ${S.ai.list.length}</button><button class="btn sm" style="background:#302C23" data-aino>Dismiss</button></div></div>`:''}
   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Line items</h3><span class="sub" style="margin:0">${items.length} tree${items.length===1?'':'s'}</span></div>
@@ -786,6 +840,7 @@ function render(anim){
  shell();
  const V={today:vToday,leads:vLeads,est:vEst,prop:vProp,sched:vSched,crew:vCrew,inv:vInv,reports:vReports,guide:vGuide}[S.view]||vToday;
  if(LMAP){try{LMAP.remove()}catch(e){}LMAP=null;LOVER=null}
+ if(EMAP){try{EMAP.remove()}catch(e){}EMAP=null}
  const el=document.getElementById('view');el.innerHTML=V();
  if(anim){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');el.scrollTop=0}
  requestAnimationFrame(()=>{
@@ -798,6 +853,7 @@ function render(anim){
  setTimeout(()=>fresh.clear(),50);
  if(S.view==='prop')initSig();
  if(document.getElementById('lmap'))initLive();
+ if(document.getElementById('emap'))initEstMap(job());
 }
 function countUp(el){el.querySelectorAll('[data-count]').forEach(n=>{const to=+n.dataset.count,suf=n.dataset.suf||'',isM=!suf;const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/900),e=1-Math.pow(1-p,3),v=to*e;n.textContent=isM?money(v):Math.round(v)+suf;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 let sigInk=false;
@@ -830,7 +886,9 @@ document.addEventListener('click',e=>{
  if(t.closest('[data-changeprop]')){const j=job();delete j.img;delete j.det;j.useDemo=false;j.trees=[];S.ai=null;save();render(true);return}
  if(t.closest('[data-aiok]')){aiAccept();return}
  if(t.closest('[data-aino]')){S.ai=null;save();render();return}
- const zm=t.closest('[data-zoom]');if(zm){S.zoom=Math.max(1,Math.min(3,S.zoom+(+zm.dataset.zoom)*.5));save();render();return}
+ if(t.closest('[data-gps]')){gpsPin();return}
+ const zm=t.closest('[data-zoom]');if(zm&&EMAP){+zm.dataset.zoom>0?EMAP.zoomIn():EMAP.zoomOut();return}
+ if(zm){S.zoom=Math.max(1,Math.min(3,S.zoom+(+zm.dataset.zoom)*.5));save();render();return}
  const pin=t.closest('[data-tree]');if(pin&&S.view==='est'){const j=job();if(j&&j.status==='draft')treeSheet(+pin.dataset.tree);return}
  const m=t.closest('#map');if(m&&S.view==='est'){const j=job();if(!j||j.status!=='draft')return;const pt=m.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(m.getScreenCTM().inverse());const gh=t.closest('[data-ghost]');if(gh){const gg=S.ai.list[+gh.dataset.ghost];S.ai.list.splice(+gh.dataset.ghost,1);treeSheet(null,gg.x,gg.y,{species:gg.species,dbh:gg.dbh||Math.round(gg.r/3),height:gg.ht||Math.round(gg.r*.6),ai:true});return}
   const near=treesOf(j).find(g=>Math.hypot(g.x-p.x,g.y-p.y)<g.r);treeSheet(null,Math.round(p.x),Math.round(p.y),near?{species:near.species,dbh:near.dbh||Math.round(near.r/3),height:near.ht||Math.round(near.r*.6)}:{});return}
