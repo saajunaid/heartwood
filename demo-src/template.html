@@ -254,6 +254,7 @@ table.t{width:100%;border-collapse:collapse;margin-top:14px}
 .lmap-msg{position:absolute;inset:0;display:grid;place-items:center;color:#EFEADC;z-index:500;padding:24px;text-align:center;font-weight:600}
 .findbar{display:flex;gap:10px}
 .emap{height:min(66vh,600px);background:#2B2A22}
+.mapbox,.lmap{isolation:isolate} /* keep Leaflet's z-indexes (400-1000) inside the map so sheets and toasts stay on top */
 .mapbox .mtools,.mapbox .zoom{z-index:1001}
 .lpin-wrap{background:none;border:0}
 .lpin{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--vis);border:2.5px solid var(--bark);display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.35);cursor:grab}
