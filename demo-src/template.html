@@ -614,7 +614,7 @@ function vToday(){
  return `<div class="hero">
   <div class="hello"><svg class="rings" viewBox="0 0 200 200" aria-hidden="true">${[20,38,56,74,92].map((r,i)=>`<circle cx="100" cy="100" r="${r}" fill="none" stroke="#D4EE3A" stroke-opacity="${.5-i*.08}" stroke-width="${3-i*.35}"/>`).join('')}</svg>
    <div class="sub" style="margin:0 0 6px">Wednesday, Dec 9 · Gainesville, FL</div><h1>Morning, Sam.<br>Two crews out, one quote to chase.</h1>
-   <div class="qa"><button class="btn vis" data-go="leads">${I.leads.replace('width="22" height="22"','width="18" height="18"')} New lead</button><button class="btn" style="background:#302C23" data-go="sched">${I.cal.replace('width="22" height="22"','width="18" height="18"')} Schedule</button><button class="btn" style="background:#302C23" data-storm>${I.storm.replace('width="22" height="22"','width="18" height="18"')} ${S.storm?'End storm mode':'Storm mode'}</button></div></div>
+   <div class="qa"><button class="btn vis" data-newlead>${I.leads.replace('width="22" height="22"','width="18" height="18"')} New lead</button><button class="btn" style="background:#302C23" data-go="sched">${I.cal.replace('width="22" height="22"','width="18" height="18"')} Schedule</button><button class="btn" style="background:#302C23" data-storm>${I.storm.replace('width="22" height="22"','width="18" height="18"')} ${S.storm?'End storm mode':'Storm mode'}</button></div></div>
   <div class="wx"><div style="display:flex;justify-content:space-between;align-items:center"><b>Field conditions</b><span class="tag t-opt">Live</span></div><div style="display:flex;align-items:baseline;gap:12px"><span class="big">78°</span><span class="sub" style="margin:0">Gusts up to 24 mph after 2 pm</span></div>
    <div class="warn">${I.shield}<div><b>Climbing advisory, Crew A</b><br><span class="sub" style="margin:0">Wind on Tower Rd passes 20 mph at 2 pm. Plan rigging before then.</span></div></div></div>
  </div>
@@ -629,15 +629,22 @@ function vToday(){
 }
 function vLeads(){
  const list=S.storm?[...S.storms.map(s=>({...s,storm:1})),...S.leads].sort((a,b)=>(b.lvl||0)-(a.lvl||0)):S.leads;
- const l=S.leads.find(x=>x.id===S.leadSel)||S.leads[0];
- return `${stepper()}<div class="head"><div><h1>Leads</h1><div class="sub">Web form, calls and texts in one inbox. ${S.storm?'<b style="color:var(--safe2)">Storm triage on: the most dangerous jobs are listed first.</b>':'Turn on storm mode after a storm to triage by hazard.'}</div></div><button class="btn ${S.storm?'safe':'ghost'}" data-storm>${I.storm.replace('width="22" height="22"','width="18" height="18"')} ${S.storm?'Storm mode on':'Storm mode'}</button></div>
+ const l=S.leadNew?null:S.leads.find(x=>x.id===S.leadSel)||S.leads[0];
+ const blank=S.leadNew||!S.leads.length;
+ const newForm=`<div class="card"><h3 style="font-size:20px">New lead</h3><div class="sub" style="margin:2px 0 0">Took a call? Add them here. Leads from the web form land in this inbox on their own.</div>
+   <div class="two"><div><label class="f" for="ln">Client name</label><input class="in" id="ln" autocomplete="off" placeholder="e.g. Maria Lopez"></div><div><label class="f" for="lp">Phone</label><input class="in" id="lp" type="tel" inputmode="tel" autocomplete="off" placeholder="(352) 555-0100"></div></div>
+   <label class="f" for="la">Property</label><input class="in" id="la" autocomplete="off" placeholder="Street address, city, state">
+   <label class="f" for="ls">Source</label><select class="in" id="ls">${['Phone call','Website','Google','Referral','Facebook','Yard sign'].map(x=>`<option>${x}</option>`).join('')}</select>
+   <label class="f" for="lt">What they said</label><textarea class="in" id="lt" rows="3" placeholder="Which trees, what work, anything urgent"></textarea>
+   <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn vis" data-mknew>${I.map.replace('width="22" height="22"','width="18" height="18"')} Start map estimate</button><button class="btn ghost" data-savelead>Save lead</button></div></div>`;
+ return `${stepper()}<div class="head"><div><h1>Leads</h1><div class="sub">Web form, calls and texts in one inbox. ${S.storm?'<b style="color:var(--safe2)">Storm triage on: the most dangerous jobs are listed first.</b>':'Turn on storm mode after a storm to triage by hazard.'}</div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn vis" data-newlead>+ New lead</button><button class="btn ${S.storm?'safe':'ghost'}" data-storm>${I.storm.replace('width="22" height="22"','width="18" height="18"')} ${S.storm?'Storm mode on':'Storm mode'}</button></div></div>
  <div class="split l2">
   <div class="card" style="padding:8px">${list.length?list.map((x,n)=>`<div class="leadrow ${x.lvl>=3?'haz':''}" style="animation-delay:${n*50}ms" ${x.storm?`data-storml="${x.id}"`:`data-lead="${x.id}"`}><div class="ic">${x.lvl>=3?'!':esc(x.name[0])}</div><div style="flex:1"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap"><b>${esc(x.name)}</b>${x.haz?`<span class="tag ${x.lvl>=3?'t-haz':'t-opt'}">${esc(x.haz)}</span>`:`<span class="tag t-draft">${esc(x.src)}</span>`}</div><div class="sub" style="margin:2px 0 0;font-size:13.5px">${esc(x.addr)} · ${esc(x.note)}</div></div></div>`).join(''):'<div class="empty" style="padding:16px">Inbox clear.</div>'}</div>
   ${l?`<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3 style="font-size:20px">${esc(l.name)}</h3><span class="tag t-draft">${esc(l.src)}</span></div>
    <div class="two"><div><label class="f" for="ln">Client name</label><input class="in" id="ln" value="${esc(l.name)}"></div><div><label class="f" for="lp">Phone</label><input class="in" id="lp" value="${esc(l.phone||'')}"></div></div>
    <label class="f" for="la">Property</label><input class="in" id="la" value="${esc(l.addr)}">
    <label class="f" for="lt">What they said</label><textarea class="in" id="lt" rows="3">${esc(l.note)}</textarea>
-   <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn vis" data-mkjob="${l.id}">${I.map.replace('width="22" height="22"','width="18" height="18"')} Start map estimate</button><button class="btn ghost" data-toast="Text sent: 'Hi ${esc(l.name.split(' ')[0])}, it's Sam from Sam's Tree Co. Can I swing by tomorrow at 10?'">${I.send} Text to book a visit</button></div></div>`:'<div class="card empty">Pick a lead.</div>'}
+   <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn vis" data-mkjob="${l.id}">${I.map.replace('width="22" height="22"','width="18" height="18"')} Start map estimate</button><button class="btn ghost" data-toast="Text sent: 'Hi ${esc(l.name.split(' ')[0])}, it's Sam from Sam's Tree Co. Can I swing by tomorrow at 10?'">${I.send} Text to book a visit</button></div></div>`:blank?newForm:'<div class="card empty">Pick a lead.</div>'}
  </div>`;
 }
 function vEst(){
@@ -892,6 +899,12 @@ let sigInk=false;
 function initSig(){const c=document.getElementById('sig');if(!c)return;sigInk=false;const r=c.getBoundingClientRect();c.width=r.width*2;c.height=r.height*2;const x=c.getContext('2d');x.scale(2,2);x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#17150F';let d=false;const p=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
  c.onpointerdown=e=>{d=true;try{c.setPointerCapture(e.pointerId)}catch(_){}const[a,b]=p(e);x.beginPath();x.moveTo(a,b)};c.onpointermove=e=>{if(!d)return;const[a,b]=p(e);x.lineTo(a,b);x.stroke();sigInk=true};c.onpointerup=c.onpointercancel=()=>d=false}
 function place(id,slot){const[c,d]=slot.split('|');const j=S.jobs.find(x=>x.id===id);if(!j)return;j.crew=c;j.day=+d;j.status='scheduled';if(!j.trees.length)j.fixed=true;S.sel=null;S.cur=id;save();render();toast(`${j.client}: ${CREWS.find(x=>x.id===c).name}, ${DAYS[+d]}`)}
+function addLead(){
+ const v=k=>((document.getElementById(k)||{}).value||'').trim(),name=v('ln'),phone=v('lp'),addr=v('la'),note=v('lt'),src=v('ls')||'Phone call';
+ if(!name||!addr){toast(!name?'Add the client name':'Add the property address');document.getElementById(!name?'ln':'la').focus();return null}
+ const digits=x=>(x||'').replace(/\D/g,'').slice(-10),dup=phone&&[...S.leads,...S.jobs].find(x=>x.phone&&digits(x.phone)===digits(phone));
+ const id='L'+Date.now().toString(36);S.leads.unshift({id,name,phone,addr,note,src,haz:'',lvl:0});S.leadSel=id;S.leadNew=false;save();render();
+ toast(dup?`Lead saved. Same phone as ${dup.name || dup.client}: check it's not a duplicate.`:'Lead saved');return id}
 function mkJob(lid){const l=S.leads.find(x=>x.id===lid);const n=(document.getElementById('ln')||{}).value||l.name,a=(document.getElementById('la')||{}).value||l.addr;const id='J-'+(1043+S.jobs.filter(j=>!j.fixed&&j.trees).length);S.jobs.unshift({id,client:n.trim(),addr:a.trim(),status:'draft',total:0,trees:[]});S.fq=a.trim();S.leads=S.leads.filter(x=>x.id!==lid);S.cur=id;S.ai=null;S.zoom=1;S.zc=null;go('est');toast('Estimate started. Try Find trees with AI.')}
 
 // ---------- events ----------
@@ -908,9 +921,11 @@ document.addEventListener('click',e=>{
  const ts=t.closest('[data-toast]');if(ts){toast(ts.dataset.toast);return}
  if(t.closest('[data-storm]')){S.storm=!S.storm;save();render();toast(S.storm?'Storm mode on: hazards first, storm rate applied':'Storm mode off');return}
  const o=t.closest('[data-open]');if(o){S.cur=o.dataset.open;const j=job();go(j.status==='draft'?'est':j.status==='scheduled'?'crew':['done','paid'].includes(j.status)?'inv':j.status==='approved'?'sched':'prop',{clientView:false});return}
- const ld=t.closest('[data-lead]');if(ld){S.leadSel=ld.dataset.lead;if(S.view!=='leads')go('leads');else render();return}
+ const ld=t.closest('[data-lead]');if(ld){S.leadSel=ld.dataset.lead;S.leadNew=false;if(S.view!=='leads')go('leads');else render();return}
  if(t.closest('[data-storml]')){toast('Storm lead: dispatch the nearest crew from the map (in the full product)');return}
  const mk=t.closest('[data-mkjob]');if(mk){mkJob(mk.dataset.mkjob);return}
+ if(t.closest('[data-newlead]')){S.leadNew=true;go('leads');setTimeout(()=>{const f=document.getElementById('ln');if(f)f.focus()},350);return}
+ const nl=t.closest('[data-savelead],[data-mknew]');if(nl){const id=addLead();if(id&&nl.hasAttribute('data-mknew'))mkJob(id);return}
  if(t.closest('[data-ai]')){runAI();return}
  const ta=t.closest('[data-try-addr]');if(ta){const f=document.getElementById('fq');if(f)f.value=ta.dataset.tryAddr;findAddr(ta.dataset.tryAddr);return}
  if(t.closest('[data-capture]')){capture();return}
