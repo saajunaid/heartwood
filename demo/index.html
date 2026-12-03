@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chipper — Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#12261C;--dark2:#1C3828;--dark3:#28503A;--light:#F4F1E8;--light2:#E8E3D4;--card:#FFFFFF;--ink:#1B1F1A;--muted:#5A6157;--orange:#E07A2F;--orange2:#C4631C;--leaf:#8CC084;--red:#C2412D;--blue:#2F6FB0;}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--light);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Space Grotesk',Inter,system-ui,sans-serif;margin:0}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0}
+.app{display:flex;height:100vh;height:100dvh}
+nav.side{width:232px;background:var(--dark);color:var(--light);display:flex;flex-direction:column;padding:20px 14px;gap:4px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 22px}
+.brand .logo{width:34px;height:34px;border-radius:10px;background:var(--orange);display:grid;place-items:center;font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-weight:700;color:var(--dark);font-size:19px}
+.brand b{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:22px;letter-spacing:-.5px}
+.nav-btn{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;background:transparent;color:#C9D3C6;text-align:left;width:100%;font-weight:500}
+.nav-btn:hover{background:var(--dark2);color:var(--light)}
+.nav-btn.on{background:var(--dark3);color:#fff}
+.nav-btn svg{width:20px;height:20px;flex-shrink:0}
+.nav-btn .badge{margin-left:auto;background:var(--orange);color:var(--dark);font-size:12px;font-weight:700;border-radius:20px;padding:1px 8px}
+.side-foot{margin-top:auto;font-size:12px;color:#8FA08A;padding:10px}
+main{flex:1;overflow:auto;padding:28px 32px 96px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.top h1{font-size:28px;letter-spacing:-.5px}
+.sub{color:var(--muted);margin-top:4px}
+.btn{background:var(--orange);color:#1B1F1A;font-weight:600;padding:11px 18px;border-radius:10px;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:#EA8A41}
+.btn.dark{background:var(--dark);color:var(--light)}
+.btn.ghost{background:transparent;border:1.5px solid var(--light2);color:var(--ink)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:0 1px 2px rgba(18,38,28,.06),0 4px 16px rgba(18,38,28,.04)}
+.kpi .lbl{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:600}
+.kpi .val{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:32px;font-weight:700;margin-top:6px}
+.kpi .hint{font-size:13px;color:var(--muted);margin-top:2px}
+.pipe{grid-template-columns:repeat(5,1fr);margin-top:16px}
+.col h3{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between}
+.job{background:var(--light);border-radius:12px;padding:12px;margin-bottom:10px;border-left:4px solid var(--leaf);cursor:pointer}
+.job:hover{background:var(--light2)}
+.job b{display:block}
+.job small{color:var(--muted)}
+.job .amt{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-weight:700;margin-top:6px}
+.empty{color:var(--muted);font-size:13px;padding:8px 2px}
+.banner{background:var(--dark);color:var(--light);border-radius:16px;padding:16px 20px;display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.banner .dot{width:10px;height:10px;border-radius:50%;background:var(--leaf)}
+.banner p{margin:0;flex:1;min-width:220px;color:#C9D3C6}
+.banner b{color:#fff}
+label{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:14px 0 6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--light2);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--orange);border-color:transparent}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.est{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start}
+.mapwrap{position:relative;border-radius:16px;overflow:hidden;background:#3E5A3A;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.mapwrap svg.map{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
+.maptools{position:absolute;top:12px;left:12px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:rgba(18,38,28,.85);color:#fff;padding:7px 12px;border-radius:20px;font-size:13px;font-weight:500;backdrop-filter:blur(4px)}
+.chip.on{background:var(--orange);color:var(--dark)}
+.pin{cursor:pointer}
+.treelist .row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--light2)}
+.treelist .num{width:28px;height:28px;border-radius:50%;background:var(--orange);color:var(--dark);font-weight:700;display:grid;place-items:center;font-size:13px;flex-shrink:0}
+.treelist .info{flex:1;min-width:0}
+.treelist .info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.treelist .info small{color:var(--muted)}
+.treelist .price{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-weight:700}
+.total{display:flex;justify-content:space-between;align-items:center;padding-top:14px;font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:22px;font-weight:700}
+.sheet-bg{position:fixed;inset:0;background:rgba(18,38,28,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:var(--light);width:min(520px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 22px 28px}
+@media(min-width:760px){.sheet-bg{align-items:center}.sheet{border-radius:22px}}
+.sheet h2{font-size:22px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{background:#fff;border:1.5px solid var(--light2);padding:8px 12px;border-radius:20px;font-size:13px;font-weight:500}
+.seg button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.voice{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px dashed var(--orange);border-radius:12px;padding:10px 12px;margin-top:14px;cursor:pointer}
+.voice .mic{width:34px;height:34px;border-radius:50%;background:var(--orange);display:grid;place-items:center}
+.voice.rec .mic{animation:pulse 1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,122,47,.6)}100%{box-shadow:0 0 0 14px rgba(224,122,47,0)}}
+.photos{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.ph{width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,#4F7A45,#2D4A2A);display:grid;place-items:center;color:#fff;font-size:11px}
+.ph.add{background:#fff;border:1.5px dashed var(--light2);color:var(--muted);cursor:pointer}
+.doc{background:#fff;border-radius:16px;max-width:820px;padding:40px;box-shadow:0 2px 24px rgba(18,38,28,.08)}
+.doc .head{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid var(--light2);padding-bottom:18px;margin-bottom:18px;flex-wrap:wrap}
+.doc table{width:100%;border-collapse:collapse;margin-top:16px}
+.doc th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:8px 6px;border-bottom:2px solid var(--light2)}
+.doc td{padding:10px 6px;border-bottom:1px solid var(--light2);vertical-align:top}
+.doc td.r,.doc th.r{text-align:right}
+.status{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+.s-draft{background:var(--light2);color:var(--muted)}.s-sent{background:#DCE8F5;color:var(--blue)}.s-approved{background:#DDEFD9;color:#2F6A2A}.s-scheduled{background:#FBE7D6;color:var(--orange2)}.s-done{background:var(--dark);color:#fff}.s-paid{background:#2F6A2A;color:#fff}
+.sigpad{background:#fff;border:1.5px solid var(--light2);border-radius:12px;width:100%;height:150px;touch-action:none;display:block}
+.sched{display:grid;grid-template-columns:120px repeat(5,1fr);gap:8px;min-width:720px}
+.sched .h{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:600;padding:6px}
+.sched .crew{background:var(--dark);color:#fff;border-radius:12px;padding:12px;font-weight:600}
+.sched .crew small{display:block;color:#9FB09A;font-weight:400}
+.slot{background:#fff;border-radius:12px;min-height:84px;padding:8px;border:2px dashed transparent}
+.slot.drop{border-color:var(--orange);background:#FFF6EE}
+.slot.can{cursor:pointer}
+.slot.can:hover{border-color:var(--light2)}
+.sjob{background:var(--orange);color:var(--dark);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600}
+.sjob.fixed{background:var(--light2);color:var(--muted)}
+.unsched{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.drag{background:var(--orange);color:var(--dark);padding:10px 14px;border-radius:12px;font-weight:600;cursor:grab}
+.drag.sel{outline:3px solid var(--dark)}
+.crewwrap{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.phone{width:380px;max-width:100%;background:#0E1A13;border-radius:44px;padding:12px;box-shadow:0 20px 60px rgba(18,38,28,.25)}
+.screen{background:var(--light);border-radius:34px;overflow:hidden;height:720px;display:flex;flex-direction:column}
+.pbar{display:flex;justify-content:space-between;padding:12px 22px 6px;font-size:13px;font-weight:600}
+.netbar{margin:0 12px;padding:9px 12px;border-radius:12px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.net-on{background:#DDEFD9;color:#2F6A2A}.net-off{background:#3B2A1E;color:#FFD9B8}
+.pbody{flex:1;overflow:auto;padding:12px}
+.wo{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px}
+.task{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--light2)}
+.check{width:36px;height:36px;border-radius:10px;border:2px solid var(--light2);background:#fff;display:grid;place-items:center;flex-shrink:0}
+.check.on{background:#2F6A2A;border-color:#2F6A2A}
+.big-btn{width:100%;padding:16px;border-radius:14px;font-weight:700;font-size:16px;background:var(--orange);color:var(--dark);margin-top:10px}
+.big-btn.dark{background:var(--dark);color:#fff}
+.explain{max-width:380px}
+.explain .card{margin-bottom:12px}
+.toggle{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}
+.sw{width:52px;height:30px;border-radius:20px;background:var(--light2);position:relative;transition:.2s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on{background:var(--red)}.sw.on::after{left:25px}
+.queue{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:40px;font-weight:700}
+.paybox{max-width:440px;margin-top:16px}
+.cardnum{display:flex;gap:10px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:12px 18px;border-radius:12px;font-weight:500;z-index:80;box-shadow:0 8px 30px rgba(0,0,0,.2);animation:tin .25s ease-out}
+@keyframes tin{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.steps{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.steps span{font-size:12px;padding:5px 10px;border-radius:20px;background:var(--light2);color:var(--muted);font-weight:600}
+.steps span.done{background:#DDEFD9;color:#2F6A2A}
+.steps span.cur{background:var(--orange);color:var(--dark)}
+.mobnav{display:none}
+@media(max-width:900px){
+ nav.side{display:none}
+ main{padding:18px 16px 96px}
+ .kpis{grid-template-columns:1fr 1fr}
+ .pipe{grid-template-columns:1fr}
+ .est{grid-template-columns:1fr}
+ .two{grid-template-columns:1fr}
+ .doc{padding:22px}
+ .mobnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--dark);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:40;justify-content:space-around}
+ .mobnav button{background:transparent;color:#C9D3C6;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:4px 6px;border-radius:10px}
+ .mobnav button.on{color:var(--orange)}
+ .mobnav svg{width:22px;height:22px}
+ .phone{width:100%;padding:0;background:transparent;box-shadow:none;border-radius:0}
+ .screen{border-radius:18px;height:640px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+ <nav class="side" id="side"></nav>
+ <main id="main"></main>
+</div>
+<nav class="mobnav" id="mobnav"></nav>
+<script>
+// ---------- icons ----------
+const I={
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+ lead:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+ map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+ doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>',
+ cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#12261C" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+ tick:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>',
+ wifi:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/></svg>',
+ nowifi:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.8M2 9a15 15 0 0 1 4.5-3M14 10.3a10 10 0 0 1 5 2.7M22 9a15 15 0 0 0-11-4"/><circle cx="12" cy="20" r="1"/></svg>'
+};
+// ---------- data ----------
+const SPECIES=['Live Oak','Laurel Oak','Water Oak','Slash Pine','Longleaf Pine','Sabal Palm','Southern Magnolia','Red Maple','Sweetgum','Bald Cypress'];
+const WORK={'Removal':d=>40*d,'Crown clean':d=>18*d+90,'Crown raise':d=>10*d+150,'Crown reduction':d=>22*d+120,'Stump grind':d=>8*d+75,'Cabling':d=>6*d+325,'Risk assessment':d=>175};
+const HEALTH=['Good','Fair','Poor','Dead'];
+const CREWS=[{id:'A',name:'Crew A',lead:'Marcus R.',size:3},{id:'B',name:'Crew B',lead:'Dani T.',size:2}];
+const DAYS=['Mon 7','Tue 8','Wed 9','Thu 10','Fri 11'];
+const r5=n=>Math.round(n/5)*5;
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+function seed(){return{
+ view:'dash',storm:false,
+ jobs:[
+  {id:'J-1041',client:'Hendricks HOA',addr:'Tower Rd, Gainesville',status:'scheduled',total:4850,trees:[],crew:'A',day:1,fixed:true},
+  {id:'J-1042',client:'Patel Residence',addr:'NW 43rd St, Gainesville',status:'sent',total:1240,trees:[]},
+  {id:'J-1039',client:'Alachua Baptist Church',addr:'Main St, Alachua',status:'done',total:2980,trees:[],paid:false},
+  {id:'J-1036',client:'Greer Family',addr:'SW 20th Ave, Gainesville',status:'paid',total:860,trees:[]}
+ ],
+ leads:[{name:'Rosa Delgado',addr:'Archer Rd, Archer',src:'Website',note:'Big oak over the driveway, worried after last storm'}],
+ cur:null,crewOnline:true,queue:[],sel:null
+};}
+let S=seed();
+try{const raw=localStorage.getItem('chipper-demo');if(raw)S=JSON.parse(raw)}catch(e){}
+function save(){try{localStorage.setItem('chipper-demo',JSON.stringify(S))}catch(e){}}
+const job=()=>S.jobs.find(j=>j.id===S.cur);
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+// ---------- nav ----------
+const NAV=[['dash','Dashboard','home'],['lead','New lead','lead'],['est','Estimate','map'],['prop','Proposal','doc'],['sched','Schedule','cal'],['crew','Crew app','phone'],['inv','Invoice','cash']];
+function nav(){
+ const qn=S.queue.length;
+ document.getElementById('side').innerHTML='<div class="brand"><div class="logo">C</div><b>Chipper</b></div>'+NAV.map(([k,l,ic])=>`<button class="nav-btn ${S.view===k?'on':''}" data-go="${k}">${I[ic]}<span>${l}</span>${k==='crew'&&qn?`<span class="badge">${qn}</span>`:''}</button>`).join('')+
+ '<div class="side-foot">Demo data · works offline<br><a href="#" data-reset style="color:#C9D3C6">Reset demo</a></div>';
+ document.getElementById('mobnav').innerHTML=NAV.filter(n=>n[0]!=='lead').map(([k,l,ic])=>`<button class="${S.view===k?'on':''}" data-go="${k}">${I[ic]}<span>${l.split(' ')[0]}</span></button>`).join('');
+}
+function go(v){S.view=v;save();render();document.getElementById('main').scrollTop=0}
+function stepper(){
+ const j=job();const order=['lead','est','prop','sched','crew','inv'];const names=['Lead','Estimate','Proposal','Schedule','Field work','Paid'];
+ let reached=0;if(j){reached={draft:1,sent:2,approved:3,scheduled:4,done:5,paid:6}[j.status]||1}
+ return '<div class="steps">'+names.map((n,i)=>`<span class="${S.view===order[i]?'cur':(i<reached?'done':'')}">${i+1}. ${n}</span>`).join('')+'</div>';
+}
+// ---------- views ----------
+function vDash(){
+ const open=S.jobs.filter(j=>['draft','sent'].includes(j.status));
+ const pend=open.reduce((a,j)=>a+j.total,0);
+ const unpaid=S.jobs.filter(j=>j.status==='done').reduce((a,j)=>a+j.total,0);
+ const won=S.jobs.filter(j=>['approved','scheduled','done','paid'].includes(j.status)).reduce((a,j)=>a+j.total,0);
+ const cols=[['New leads',S.leads.map(l=>({t:l.name,s:l.addr,lead:1}))],['Estimating',S.jobs.filter(j=>j.status==='draft')],['Proposal sent',S.jobs.filter(j=>j.status==='sent')],['Won · scheduled',S.jobs.filter(j=>['approved','scheduled'].includes(j.status))],['Done · paid',S.jobs.filter(j=>['done','paid'].includes(j.status))]];
+ return `<div class="top"><div><h1>Good morning, Sam</h1><div class="sub">Wednesday, Dec 9 · Gainesville, FL</div></div><div style="display:flex;gap:10px"><button class="btn ghost" data-reset>Reset demo</button><button class="btn" data-go="lead">+ New lead</button></div></div>
+ <div class="banner"><span class="dot" style="background:${S.storm?'var(--red)':'var(--leaf)'}"></span><p>${S.storm?'<b>Storm mode is on.</b> New leads are triaged by hazard (on a house, blocking a road, on a line) and emergency pricing applies.':'<b>Storm mode</b> triages a flood of post-storm calls by hazard and applies emergency pricing.'}</p><div class="toggle" data-storm><div class="sw ${S.storm?'on':''}"></div><span>${S.storm?'On':'Off'}</span></div></div>
+ <div class="grid kpis">
+  <div class="card kpi"><div class="lbl">Open proposals</div><div class="val">${money(pend)}</div><div class="hint">${open.length} waiting on clients</div></div>
+  <div class="card kpi"><div class="lbl">Won this month</div><div class="val">${money(won)}</div><div class="hint">Approved or completed</div></div>
+  <div class="card kpi"><div class="lbl">Unpaid invoices</div><div class="val">${money(unpaid)}</div><div class="hint">Send a pay link from the invoice</div></div>
+  <div class="card kpi"><div class="lbl">Crews today</div><div class="val">2</div><div class="hint">5 people in the field</div></div>
+ </div>
+ <div class="grid pipe">${cols.map(([t,items])=>`<div class="card col"><h3>${t}<span>${items.length}</span></h3>${items.length?items.map(j=>j.lead?`<div class="job" style="border-left-color:var(--orange)" data-go="lead"><b>${j.t}</b><small>${j.s}</small></div>`:`<div class="job" data-open="${j.id}"><b>${j.client}</b><small>${j.id} · ${j.addr}</small><div class="amt">${money(j.total)} <span class="status s-${j.status}">${j.status}</span></div></div>`).join(''):'<div class="empty">Nothing here yet</div>'}</div>`).join('')}</div>`;
+}
+function vLead(){
+ const l=S.leads[0]||{name:'',addr:'',src:'Phone',note:''};
+ return `${stepper()}<div class="top"><div><h1>New lead</h1><div class="sub">From a web form, phone call or text. One inbox for all of them.</div></div></div>
+ <div class="card" style="max-width:640px">
+  <div class="two"><div><label>Client name</label><input id="ln" value="${l.name}"></div><div><label>Phone</label><input id="lp" value="(352) 555-0148"></div></div>
+  <label>Property address</label><input id="la" value="${l.addr}">
+  <div class="two"><div><label>Source</label><select id="ls"><option>${l.src}</option><option>Phone</option><option>Referral</option><option>Google</option></select></div><div><label>Priority</label><select id="lr"><option>${S.storm?'Emergency: on structure':'Standard'}</option><option>Standard</option><option>Emergency: blocking road</option></select></div></div>
+  <label>What they said</label><textarea id="lt" rows="3">${l.note}</textarea>
+  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn" data-mkjob>Create estimate &rarr;</button><button class="btn ghost" data-go="dash">Cancel</button></div>
+ </div>`;
+}
+// property map (drawn, so it works offline)
+function mapSVG(j,interactive){
+ const pins=(j?j.trees:[]).map((t,i)=>`<g class="pin" data-tree="${i}" transform="translate(${t.x},${t.y})"><circle r="${10+Math.min(t.dbh,40)*0.35}" fill="rgba(140,192,132,.35)" stroke="#8CC084" stroke-width="2"/><circle r="13" fill="#E07A2F" stroke="#12261C" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#12261C" font-family="Space Grotesk,Inter">${i+1}</text></g>`).join('');
+ return `<svg class="map" viewBox="0 0 800 520" ${interactive?'id="map"':''} role="img" aria-label="Property map with tree pins">
+ <rect width="800" height="520" fill="#4B6B43"/>
+ <path d="M0 450 L800 430 L800 520 L0 520Z" fill="#6E6B66"/><path d="M0 476 L800 456" stroke="#E8E3D4" stroke-width="3" stroke-dasharray="22 18"/>
+ <rect x="60" y="40" width="680" height="380" fill="#5C8250" stroke="#E8E3D4" stroke-width="2" stroke-dasharray="8 6" rx="4"/>
+ <rect x="300" y="150" width="230" height="150" fill="#B9AE9A" stroke="#8A8070" stroke-width="3"/><path d="M300 150 L415 205 L530 150 M300 300 L415 245 L530 300 M415 205 L415 245" stroke="#8A8070" stroke-width="2" fill="none"/>
+ <rect x="560" y="200" width="70" height="235" fill="#A9A49B"/><rect x="345" y="300" width="40" height="45" fill="#C9C0AE"/>
+ <circle cx="150" cy="120" r="46" fill="#2F5A2C" opacity=".9"/><circle cx="185" cy="330" r="56" fill="#2A5428" opacity=".9"/><circle cx="660" cy="100" r="38" fill="#335F30" opacity=".9"/><circle cx="470" cy="85" r="30" fill="#36632F" opacity=".9"/><circle cx="700" cy="330" r="26" fill="#3B6A35" opacity=".9"/>
+ <text x="72" y="62" font-size="13" fill="#E8E3D4" font-family="Inter" opacity=".9">${j?j.addr:''}</text>
+ ${pins}</svg>`;
+}
+function vEst(){
+ const j=job();
+ if(!j)return `<div class="top"><h1>Estimate</h1></div><div class="card">Start from a <a href="#" data-go="lead">new lead</a> or open a job on the dashboard.</div>`;
+ const tot=j.trees.reduce((a,t)=>a+t.price,0);
+ return `${stepper()}<div class="top"><div><h1>${j.client}</h1><div class="sub">${j.id} · ${j.addr}</div></div><span class="status s-${j.status}">${j.status}</span></div>
+ <div class="est">
+  <div class="mapwrap">${mapSVG(j,j.status==='draft')}<div class="maptools"><span class="chip on">${j.status==='draft'?'Tap the map to pin a tree':'Locked: proposal sent'}</span><span class="chip">Satellite</span><span class="chip">${j.trees.length} trees</span></div></div>
+  <div class="card"><h3 style="font-size:18px">Line items</h3>
+   <div class="treelist">${j.trees.length?j.trees.map((t,i)=>`<div class="row" data-tree="${i}" style="cursor:pointer"><div class="num">${i+1}</div><div class="info"><b>${t.work} · ${t.species}</b><small>${t.dbh}" DBH · ${t.height} ft · ${t.health}${t.note?' · 🎙 note':''}</small></div><div class="price">${money(t.price)}</div></div>`).join(''):'<div class="empty">No trees yet. Tap the trees on the map.</div>'}</div>
+   <div class="total"><span>Total</span><span>${money(tot)}</span></div>
+   ${j.status==='draft'?`<button class="btn" style="width:100%;justify-content:center;margin-top:14px" data-go="prop" ${j.trees.length?'':'disabled'}>Build proposal &rarr;</button>`:`<button class="btn dark" style="width:100%;justify-content:center;margin-top:14px" data-go="prop">View proposal</button>`}
+  </div>
+ </div>`;
+}
+function treeSheet(i,x,y){
+ const j=job();const t=i!=null?j.trees[i]:{x,y,species:'Live Oak',dbh:24,height:45,health:'Good',work:'Crown clean',note:'',photos:1};
+ const bg=document.createElement('div');bg.className='sheet-bg';
+ const draw=()=>{const price=r5(WORK[t.work](t.dbh)*(S.storm?1.5:1));
+  bg.innerHTML=`<div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h2>${i!=null?'Tree '+(i+1):'New tree'}</h2><button class="btn ghost sm" data-x>Close</button></div>
+  <label>Species</label><select id="tsp">${SPECIES.map(s=>`<option ${s===t.species?'selected':''}>${s}</option>`).join('')}</select>
+  <div class="two"><div><label>DBH (inches)</label><input id="tdbh" type="number" min="2" max="80" value="${t.dbh}"></div><div><label>Height (ft)</label><input id="tht" type="number" min="5" max="150" value="${t.height}"></div></div>
+  <label>Health</label><div class="seg" id="thl">${HEALTH.map(h=>`<button class="${h===t.health?'on':''}" data-v="${h}">${h}</button>`).join('')}</div>
+  <label>Work</label><div class="seg" id="twk">${Object.keys(WORK).map(w=>`<button class="${w===t.work?'on':''}" data-v="${w}">${w}</button>`).join('')}</div>
+  <div class="voice ${t.rec?'rec':''}" id="tvo"><div class="mic">${I.mic}</div><div style="flex:1"><b>${t.note?'Voice note captured':'Hold to dictate a note'}</b><div style="font-size:13px;color:var(--muted)">${t.note||'Hands full? Talk, and Chipper writes it down.'}</div></div></div>
+  <label>Photos</label><div class="photos">${Array.from({length:t.photos}).map((_,k)=>`<div class="ph">IMG ${k+1}</div>`).join('')}<div class="ph add" id="tph">+ Photo</div></div>
+  <div class="total" style="margin-top:16px"><span>Price${S.storm?' (storm rate ×1.5)':''}</span><span>${money(price)}</span></div>
+  <div style="display:flex;gap:10px;margin-top:14px">${i!=null?'<button class="btn ghost" data-del>Remove</button>':''}<button class="btn" style="flex:1;justify-content:center" data-ok>Save tree</button></div></div>`;
+  t.price=price;
+ };
+ draw();document.body.appendChild(bg);
+ bg.addEventListener('click',e=>{
+  const b=e.target.closest('button,#tvo,#tph');
+  if(e.target===bg||(b&&b.hasAttribute('data-x'))){bg.remove();return}
+  if(!b)return;
+  if(b.parentElement&&b.parentElement.id==='thl'){t.health=b.dataset.v;sync();draw();return}
+  if(b.parentElement&&b.parentElement.id==='twk'){t.work=b.dataset.v;sync();draw();return}
+  if(b.id==='tph'){t.photos++;sync();draw();return}
+  if(b.id==='tvo'){sync();t.rec=true;draw();setTimeout(()=>{t.rec=false;t.note='Large limb over driveway, included bark at main union. Recommend cabling review.';draw()},1400);return}
+  if(b.hasAttribute('data-del')){j.trees.splice(i,1);recalc(j);bg.remove();save();render();return}
+  if(b.hasAttribute('data-ok')){sync();t.price=r5(WORK[t.work](t.dbh)*(S.storm?1.5:1));delete t.rec;if(i==null)j.trees.push(t);recalc(j);bg.remove();save();render();toast('Tree saved')}
+ });
+ bg.addEventListener('change',()=>{sync();draw()});
+ function sync(){const sp=bg.querySelector('#tsp'),d=bg.querySelector('#tdbh'),h=bg.querySelector('#tht');if(sp)t.species=sp.value;if(d)t.dbh=Math.max(2,Math.min(80,+d.value||2));if(h)t.height=Math.max(5,Math.min(150,+h.value||5))}
+}
+function recalc(j){j.total=j.trees.reduce((a,t)=>a+t.price,0)}
+function vProp(){
+ const j=job();if(!j)return vEst();
+ const client=S.clientView;
+ return `${stepper()}<div class="top"><div><h1>${client?'Client view':'Proposal'}</h1><div class="sub">${client?'What '+j.client+' sees on their phone, with no login needed':'Branded proposal with the tree map, ready to send'}</div></div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap">${j.status==='draft'?'<button class="btn" data-send>Send to client</button>':''}${j.status==='sent'?`<button class="btn ${client?'ghost':''}" data-client>${client?'Back to office view':'Open as client'}</button>`:''}${['approved','scheduled'].includes(j.status)?'<button class="btn" data-go="sched">Schedule it &rarr;</button>':''}</div></div>
+ <div class="doc">
+  <div class="head"><div><h2 style="font-size:26px">Tree care proposal</h2><div class="sub">${j.id} · Prepared Dec 9, 2026 · Valid 30 days</div></div><div style="text-align:right"><b>Sam's Tree Co.</b><div class="sub">ISA Certified Arborist · Licensed & insured</div></div></div>
+  <div class="two"><div><label style="margin-top:0">For</label><b>${j.client}</b><div class="sub">${j.addr}</div></div><div><label style="margin-top:0">Status</label><span class="status s-${j.status}">${j.status}</span></div></div>
+  <div class="mapwrap" style="margin-top:18px">${mapSVG(j,false)}</div>
+  <table><tr><th>#</th><th>Tree</th><th>Work</th><th class="r">Price</th></tr>${j.trees.map((t,i)=>`<tr><td>${i+1}</td><td><b>${t.species}</b><div class="sub">${t.dbh}" DBH · ${t.height} ft · ${t.health}</div></td><td>${t.work}${t.note?`<div class="sub">${t.note}</div>`:''}</td><td class="r">${money(t.price)}</td></tr>`).join('')}
+  <tr><td colspan="3" class="r"><b>Total</b></td><td class="r" style="font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:20px;font-weight:700">${money(j.total)}</td></tr></table>
+  <p class="sub" style="margin-top:16px">Includes debris removal and cleanup. Work to ANSI A300 standards.</p>
+  ${client&&j.status==='sent'?`<label>Sign to approve</label><canvas class="sigpad" id="sig"></canvas><div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><button class="btn" data-approve>Approve ${money(j.total)}</button><button class="btn ghost" data-clear>Clear</button></div>`:''}
+  ${['approved','scheduled','done','paid'].includes(j.status)?`<div style="margin-top:18px;padding:14px;border-radius:12px;background:#DDEFD9;color:#2F6A2A;font-weight:600">✓ Approved and e-signed by ${j.client} · ${j.signedAt||'Dec 9, 2026'}</div>`:''}
+ </div>`;
+}
+function vSched(){
+ const un=S.jobs.filter(j=>j.status==='approved');
+ const cell=(c,d)=>{const js=S.jobs.filter(j=>j.crew===c.id&&j.day===d);return `<div class="slot ${S.sel?'can':''}" data-slot="${c.id}|${d}">${js.map(j=>`<div class="sjob ${j.fixed?'fixed':''}" ${j.fixed?'':`data-open="${j.id}"`}>${j.client}<br><small>${money(j.total)}</small></div>`).join('')}</div>`};
+ return `${stepper()}<div class="top"><div><h1>Schedule</h1><div class="sub">Drag an approved job onto a crew and day, or tap it and then tap a slot.</div></div></div>
+ <div class="unsched">${un.length?un.map(j=>`<div class="drag ${S.sel===j.id?'sel':''}" draggable="true" data-pick="${j.id}">${j.client} · ${money(j.total)}</div>`).join(''):'<span class="empty">No approved jobs waiting. Approve a proposal first.</span>'}</div>
+ <div style="overflow:auto"><div class="sched"><div></div>${DAYS.map(d=>`<div class="h">${d}</div>`).join('')}
+ ${CREWS.map(c=>`<div class="crew">${c.name}<small>${c.lead} · ${c.size} people</small></div>${DAYS.map((_,d)=>cell(c,d)).join('')}`).join('')}</div></div>
+ ${S.jobs.some(j=>j.status==='scheduled'&&!j.fixed)?'<div style="margin-top:18px"><button class="btn" data-go="crew">Open the crew app &rarr;</button></div>':''}`;
+}
+function vCrew(){
+ const j=S.jobs.find(x=>x.status==='scheduled'&&!x.fixed)||S.jobs.find(x=>x.id===S.cur&&['done','paid'].includes(x.status));
+ const on=S.crewOnline;
+ let body;
+ if(!j)body='<div class="wo"><b>No work orders today</b><div class="sub">Schedule an approved job first.</div></div>';
+ else{const c=CREWS.find(c=>c.id===j.crew)||CREWS[0];
+  body=`<div class="wo"><div style="display:flex;justify-content:space-between"><b>${j.client}</b><span class="status s-${j.status}">${j.status}</span></div><div class="sub">${j.addr} · ${c.name}, ${DAYS[j.day]||''}</div>
+  <div style="margin-top:10px;border-radius:12px;overflow:hidden">${mapSVG(j,false)}</div>
+  ${j.trees.map((t,i)=>`<div class="task" data-task="${i}"><div class="check ${t.done?'on':''}">${t.done?I.tick:''}</div><div style="flex:1"><b>${i+1}. ${t.work}</b><div class="sub">${t.species} · ${t.dbh}" DBH</div></div>${t.done?'<span class="sub">📷 after</span>':''}</div>`).join('')}
+  ${j.status==='scheduled'?`<button class="big-btn" data-complete ${j.trees.every(t=>t.done)?'':'disabled style="opacity:.5"'}>Complete job & invoice</button>`:`<button class="big-btn dark" data-go="inv">View invoice</button>`}</div>`;
+ }
+ return `${stepper()}<div class="top"><div><h1>Crew app</h1><div class="sub">What the crew lead sees on site. Switch off signal and keep working.</div></div></div>
+ <div class="crewwrap">
+  <div class="phone"><div class="screen"><div class="pbar"><span>9:41</span><span>${on?'5G':'No service'}</span></div>
+   <div class="netbar ${on?'net-on':'net-off'}">${on?I.wifi+' Online · all changes synced':I.nowifi+` Offline · ${S.queue.length} change${S.queue.length===1?'':'s'} saved on this phone`}</div>
+   <div class="pbody">${body}</div></div></div>
+  <div class="explain">
+   <div class="card"><div class="toggle" data-net><div class="sw ${on?'':'on'}"></div><b>${on?'Signal: on':'Signal: off (dead zone)'}</b></div><p class="sub" style="margin:10px 0 0">Turn signal off, tick off the trees, then turn it back on and watch the changes sync.</p></div>
+   <div class="card"><div class="lbl" style="font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:600">Waiting to sync</div><div class="queue">${S.queue.length}</div><div class="sub">${S.queue.length?S.queue.slice(-3).map(q=>'• '+q).join('<br>'):'Nothing waiting. The office sees what the crew sees.'}</div></div>
+  </div>
+ </div>`;
+}
+function vInv(){
+ const j=S.jobs.find(x=>x.id===S.cur&&['done','paid'].includes(x.status))||S.jobs.find(x=>x.status==='done');
+ if(!j)return `${stepper()}<div class="top"><h1>Invoice</h1></div><div class="card">Complete a job in the crew app to create an invoice.</div>`;
+ return `${stepper()}<div class="top"><div><h1>Invoice</h1><div class="sub">Created the moment the crew finished</div></div>${j.paid||j.status==='paid'?'<span class="status s-paid">Paid · synced to QuickBooks</span>':''}</div>
+ <div class="doc"><div class="head"><div><h2 style="font-size:26px">Invoice INV-${j.id.slice(2)}</h2><div class="sub">${j.client} · ${j.addr}</div></div><div style="text-align:right"><div class="sub">Amount due</div><div style="font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:34px;font-weight:700">${j.status==='paid'?'$0':money(j.total)}</div></div></div>
+ ${j.trees.length?`<table><tr><th>Work</th><th class="r">Amount</th></tr>${j.trees.map(t=>`<tr><td>${t.work} · ${t.species}</td><td class="r">${money(t.price)}</td></tr>`).join('')}</table>`:`<p class="sub">Tree work as proposed · ${money(j.total)}</p>`}
+ ${j.status==='paid'?'<div style="margin-top:18px;padding:14px;border-radius:12px;background:#DDEFD9;color:#2F6A2A;font-weight:600">✓ Paid by card · receipt emailed · recorded in QuickBooks</div>':
+ `<div class="paybox"><label>Card number (demo)</label><input value="4242 4242 4242 4242"><div class="cardnum"><div style="flex:1"><label>Expiry</label><input value="12/28"></div><div style="flex:1"><label>CVC</label><input value="123"></div></div>
+ <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn" data-pay="${j.id}">Take payment ${money(j.total)}</button><button class="btn ghost" data-link>Text a pay link</button></div></div>`}
+ </div>
+ ${j.status==='paid'?'<div style="margin-top:18px"><button class="btn dark" data-go="dash">Back to dashboard</button></div>':''}`;
+}
+// ---------- render ----------
+function render(){
+ nav();
+ const v={dash:vDash,lead:vLead,est:vEst,prop:vProp,sched:vSched,crew:vCrew,inv:vInv}[S.view]||vDash;
+ document.getElementById('main').innerHTML=v();
+ if(S.view==='prop')initSig();
+}
+let sigInk=false;
+function initSig(){
+ const c=document.getElementById('sig');if(!c)return;sigInk=false;
+ const r=c.getBoundingClientRect();c.width=r.width*2;c.height=r.height*2;const x=c.getContext('2d');x.scale(2,2);x.lineWidth=2.5;x.lineCap='round';x.strokeStyle='#12261C';
+ let d=false;const p=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ c.onpointerdown=e=>{d=true;c.setPointerCapture(e.pointerId);const[a,b]=p(e);x.beginPath();x.moveTo(a,b)};
+ c.onpointermove=e=>{if(!d)return;const[a,b]=p(e);x.lineTo(a,b);x.stroke();sigInk=true};
+ c.onpointerup=()=>d=false;
+}
+// ---------- events ----------
+document.addEventListener('click',e=>{
+ const t=e.target;
+ const g=t.closest('[data-go]');if(g){e.preventDefault();S.clientView=false;go(g.dataset.go);return}
+ if(t.closest('[data-reset]')){e.preventDefault();S=seed();save();render();toast('Demo reset');return}
+ const o=t.closest('[data-open]');if(o){S.cur=o.dataset.open;const j=job();S.clientView=false;go(j.status==='draft'?'est':j.status==='scheduled'?'crew':['done','paid'].includes(j.status)?'inv':'prop');return}
+ if(t.closest('[data-storm]')){S.storm=!S.storm;save();render();toast(S.storm?'Storm mode on':'Storm mode off');return}
+ if(t.closest('[data-mkjob]')){
+  const n=document.getElementById('ln').value.trim()||'New client';const a=document.getElementById('la').value.trim()||'Address TBD';
+  const id='J-'+(1043+S.jobs.filter(j=>!j.fixed).length);
+  S.jobs.unshift({id,client:n,addr:a,status:'draft',total:0,trees:[]});S.leads=[];S.cur=id;go('est');toast('Estimate created. Tap the trees on the map.');return}
+ const tr=t.closest('[data-tree]');
+ if(tr&&S.view==='est'){const j=job();if(j&&j.status==='draft'){e.stopPropagation();treeSheet(+tr.dataset.tree)}return}
+ const m=t.closest('#map');
+ if(m&&S.view==='est'){const pt=m.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(m.getScreenCTM().inverse());treeSheet(null,Math.round(p.x),Math.round(p.y));return}
+ if(t.closest('[data-send]')){const j=job();j.status='sent';save();render();toast('Proposal texted and emailed to '+j.client);return}
+ if(t.closest('[data-client]')){S.clientView=!S.clientView;render();return}
+ if(t.closest('[data-clear]')){initSig();const c=document.getElementById('sig');c.getContext('2d').clearRect(0,0,c.width,c.height);return}
+ if(t.closest('[data-approve]')){if(!sigInk){toast('Sign in the box first');return}const j=job();j.status='approved';j.signedAt='Dec 9, 2026, 10:14 AM';S.clientView=false;save();render();toast('Approved and signed. The job is ready to schedule.');return}
+ const pk=t.closest('[data-pick]');if(pk){S.sel=S.sel===pk.dataset.pick?null:pk.dataset.pick;render();return}
+ const sl=t.closest('[data-slot]');if(sl&&S.sel){place(S.sel,sl.dataset.slot);return}
+ if(t.closest('[data-net]')){
+  S.crewOnline=!S.crewOnline;
+  if(S.crewOnline&&S.queue.length){const n=S.queue.length;S.queue=[];save();render();toast('Back online: '+n+' change'+(n===1?'':'s')+' synced to the office')}else{save();render()}
+  return}
+ const tk=t.closest('[data-task]');
+ if(tk){const j=S.jobs.find(x=>x.status==='scheduled'&&!x.fixed);if(!j)return;const tt=j.trees[+tk.dataset.task];tt.done=!tt.done;
+  const msg=`Tree ${+tk.dataset.task+1} ${tt.done?'done, after photo':'reopened'}`;if(!S.crewOnline)S.queue.push(msg);save();render();if(S.crewOnline)toast(msg+' · synced');return}
+ if(t.closest('[data-complete]')){const j=S.jobs.find(x=>x.status==='scheduled'&&!x.fixed);if(!j||!j.trees.every(x=>x.done))return;j.status='done';S.cur=j.id;
+  if(!S.crewOnline){S.queue.push('Job complete, invoice created');save();render();toast('Saved offline. The invoice sends when signal returns.')}else{save();go('inv');toast('Job complete. Invoice created.')}return}
+ const py=t.closest('[data-pay]');if(py){const j=S.jobs.find(x=>x.id===py.dataset.pay);j.status='paid';j.paid=true;save();render();toast('Payment approved · recorded in QuickBooks');return}
+ if(t.closest('[data-link]')){toast('Pay link texted to the client');return}
+});
+function place(id,slot){const[c,d]=slot.split('|');const j=S.jobs.find(x=>x.id===id);if(!j)return;j.crew=c;j.day=+d;j.status='scheduled';S.sel=null;S.cur=id;save();render();toast(`${j.client} scheduled: ${CREWS.find(x=>x.id===c).name}, ${DAYS[+d]}`)}
+document.addEventListener('dragstart',e=>{const p=e.target.closest&&e.target.closest('[data-pick]');if(p){e.dataTransfer.setData('text/plain',p.dataset.pick)}});
+document.addEventListener('dragover',e=>{const s=e.target.closest&&e.target.closest('[data-slot]');if(s){e.preventDefault();s.classList.add('drop')}});
+document.addEventListener('dragleave',e=>{const s=e.target.closest&&e.target.closest('[data-slot]');if(s)s.classList.remove('drop')});
+document.addEventListener('drop',e=>{const s=e.target.closest&&e.target.closest('[data-slot]');if(s){e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(id)place(id,s.dataset.slot)}});
+render();
+</script>
+</body>
+</html>
