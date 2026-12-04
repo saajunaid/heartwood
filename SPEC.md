@@ -2,7 +2,7 @@
 
 **Status:** Draft v0.1 · 3 Dec 2026 · Owner: [Founder name]
 **Product:** Rigid (working name, formerly Heartwood; trademark not yet checked, see §11 #6). Field-first business software for small US tree care companies.
-**Hosting:** Google Cloud. **Repo:** `saajunaid/heartwood` (to be created).
+**Hosting:** Google Cloud. **Repo:** `saajunaid/rigid` (formerly `saajunaid/heartwood`).
 
 ---
 

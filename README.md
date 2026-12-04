@@ -15,7 +15,7 @@ Field-first business software for small US tree care companies: estimate on a re
 
 ## The demo
 
-Live at **https://saajunaid.github.io/heartwood/** once GitHub Pages is on (Settings → Pages → Deploy from a branch → `main` / `/docs`).
+Live at **https://saajunaid.github.io/rigid/** once GitHub Pages is on (Settings → Pages → Deploy from a branch → `main` / `/docs`).
 
 - Start a new estimate from **Leads**, search any US address and capture real **USGS NAIP** aerial imagery (public domain).
 - **Find trees with AI** runs a simple crown detector in the browser on that image, using NAIP's near-infrared band to tell leaves from roofs, roads and water. It is a prototype: it splits some big crowns in two, can pick up hedges, misses trees in deep shade and can't tell species. The product version will use a trained model.
@@ -24,7 +24,7 @@ Live at **https://saajunaid.github.io/heartwood/** once GitHub Pages is on (Sett
 
 ## Test-user pre-survey
 
-Send test users **https://saajunaid.github.io/heartwood/?beta**. They answer a 6-minute survey about their current tools, then see what to try and go into the demo. The plain link (no `?beta`) skips the survey, for investor meetings. Add `?survey` to show it again in a browser that already answered.
+Send test users **https://saajunaid.github.io/rigid/?beta**. They answer a 6-minute survey about their current tools, then see what to try and go into the demo. The plain link (no `?beta`) skips the survey, for investor meetings. Add `?survey` to show it again in a browser that already answered.
 
 Answers go to a Google Sheet through a small Apps Script web app:
 1. Follow the setup steps at the top of `demo-src/survey-to-sheet.gs`.
@@ -38,4 +38,4 @@ Edit the demo: change `demo-src/template.html`, then run `python demo-src/build.
 
 - Investor deck: Claude artifact "Rigid — Investor Deck". Download it as PowerPoint or PDF from the artifact page.
 
-Rigid (formerly Heartwood) is a working name; trademark search pending. The repo and the demo URL still say `heartwood`.
+Rigid (formerly Heartwood) is a working name; trademark search pending. The repo was renamed from `heartwood` to `rigid`; `redirects/heartwood/` forwards the old demo address.

@@ -1,10 +1,10 @@
 # Claude Code kickoff prompt: weeks 1–2 skeleton
 
-Paste everything below the line into a new Claude Code session on `saajunaid/heartwood`.
+Paste everything below the line into a new Claude Code session on `saajunaid/rigid`.
 
 ---
 
-You are building Rigid: field-first business software for small US tree care companies. The repo is `saajunaid/heartwood`.
+You are building Rigid: field-first business software for small US tree care companies. The repo is `saajunaid/rigid`.
 
 Read `SPEC.md` and `CLAUDE.md` in full before doing anything; they are the source of truth. Skim `demo-src/template.html` to see the flows the investor demo shows. Use it for reference only: it is a single-file prototype, so don't copy its code.
 
