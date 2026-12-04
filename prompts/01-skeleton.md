@@ -4,7 +4,7 @@ Paste everything below the line into a new Claude Code session on `saajunaid/hea
 
 ---
 
-You are building Heartwood: field-first business software for small US tree care companies. The repo is `saajunaid/heartwood`.
+You are building Rigid: field-first business software for small US tree care companies. The repo is `saajunaid/heartwood`.
 
 Read `SPEC.md` and `CLAUDE.md` in full before doing anything; they are the source of truth. Skim `demo-src/template.html` to see the flows the investor demo shows. Use it for reference only: it is a single-file prototype, so don't copy its code.
 

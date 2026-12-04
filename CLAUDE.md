@@ -1,4 +1,4 @@
-# CLAUDE.md — Heartwood
+# CLAUDE.md — Rigid
 
 Read `SPEC.md` before any work. It is the source of truth for scope, flows, data model and stack.
 

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Heartwood — Demo</title>
+<title>Rigid — Demo</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23D4EE3A%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2211%22 fill=%22none%22 stroke=%22%2317150F%22 stroke-width=%222.2%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226.5%22 fill=%22none%22 stroke=%22%2317150F%22 stroke-width=%222%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%222%22 fill=%22%2317150F%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a working tool for people in trees: confident, plain words, big targets.
+/* VOICE: a working tool for arborists and their crews: confident, plain words, big targets.
    IDEA: hi-vis safety gear on bark: dark bark rail, paper workspace, hi-vis lime for the next action, safety orange for risk.
    PICTURE: the aerial property map with pinned trees is the hero of the product.
    COLOUR+TYPE: bark #17150F, paper #F4F1E9, hi-vis #D4EE3A, safety #FF6B3D; Unbounded for figures/titles, Inter Tight for text.
@@ -377,7 +377,7 @@ const I={
  loop:ic('<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>'),
  qb:ic('<circle cx="12" cy="12" r="10"/><path d="M9 8v8M15 8v8M9 12h1a2 2 0 0 0 0-4M15 12h-1a2 2 0 0 1 0 4"/>',18)
 };
-const LOGO='<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#17150F" stroke-linecap="round" aria-hidden="true"><path d="M16.5 3.5c6.6.3 12 5.2 12 12.2 0 7-5.6 12.8-12.6 12.8C9 28.5 3.5 23 3.5 16 3.5 9.2 8.9 3.6 15.4 3.5" stroke-width="2.2"/><path d="M16.2 8c4.4.2 8 3.6 8 8.1 0 4.6-3.7 8.3-8.3 8.3-4.5 0-8-3.6-8-8.1 0-4.4 3.5-8.2 7.8-8.3" stroke-width="2"/><ellipse cx="15.6" cy="16.3" rx="3.9" ry="3.7" stroke-width="1.9"/><circle cx="15.4" cy="16.4" r="1.3" fill="#17150F" stroke="none"/><path d="M16 3.5 17.2 9.8" stroke-width="2.4"/></svg>';
+const LOGO='<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#17150F" stroke-linecap="round" aria-hidden="true"><path d="M16.5 3.5c6.6.3 12 5.2 12 12.2 0 7-5.6 12.8-12.6 12.8C9 28.5 3.5 23 3.5 16 3.5 9.2 8.9 3.6 15.4 3.5" stroke-width="2.2"/><path d="M16.2 8c4.4.2 8 3.6 8 8.1 0 4.6-3.7 8.3-8.3 8.3-4.5 0-8-3.6-8-8.1 0-4.4 3.5-8.2 7.8-8.3" stroke-width="2"/><ellipse cx="15.6" cy="16.3" rx="3.9" ry="3.7" stroke-width="1.9"/><circle cx="15.4" cy="16.4" r="1.3" fill="#17150F" stroke="none"/><path d="M16 3.5 17.2 9.8" stroke-width="2.4"/></svg>';window.RIGID_LOGO=LOGO;
 const SPECIES=['Unknown','Live Oak','Laurel Oak','Water Oak','Slash Pine','Longleaf Pine','Sabal Palm','Southern Magnolia','Red Maple','Sweetgum','Bald Cypress'];
 const WORK={'Removal':d=>40*d,'Crown clean':d=>18*d+90,'Crown raise':d=>10*d+150,'Crown reduction':d=>22*d+120,'Stump grind':d=>8*d+75,'Cabling':d=>6*d+325,'Risk assessment':()=>175};
 const HRS={'Removal':d=>d/4,'Crown clean':d=>d/8+1,'Crown raise':d=>d/12+1,'Crown reduction':d=>d/6+1,'Stump grind':d=>d/16+.5,'Cabling':d=>2,'Risk assessment':()=>1};
@@ -428,7 +428,7 @@ const NAV=[['Run the day',[['today','Today','today'],['leads','Leads','leads'],[
 function shell(){
  const qn=S.queue.length;const ln=S.storm?S.storms.length+S.leads.length:S.leads.length;
  const rail=document.getElementById('rail');rail.classList.toggle('min',!!S.min);
- rail.innerHTML=`<div class="brand"><div class="mark">${LOGO}</div><b>Heartwood</b></div>
+ rail.innerHTML=`<div class="brand"><div class="mark">${LOGO}</div><b>Rigid</b></div>
  <button class="collapse" data-collapse aria-label="Collapse menu">${I.chev}</button>
  ${NAV.map(([s,items])=>`<div class="sect">${s}</div>`+items.map(([k,l,i])=>{const b=k==='crew'?qn:k==='leads'?ln:0;return `<button class="nv ${S.view===k?'on':''}" data-go="${k}" title="${l}">${I[i]}<span class="lbl">${l}</span>${b?`<span class="badge">${b}</span><span class="dotb"></span>`:''}</button>`}).join('')).join('')}
  <div class="rail-foot"><div class="ava">SM</div><div class="txt"><b>Sam Miller</b><br><small>Sam's Tree Co. · Owner</small></div></div>`;
@@ -614,7 +614,7 @@ function vToday(){
  return `<div class="hero">
   <div class="hello"><svg class="rings" viewBox="0 0 200 200" aria-hidden="true">${[20,38,56,74,92].map((r,i)=>`<circle cx="100" cy="100" r="${r}" fill="none" stroke="#D4EE3A" stroke-opacity="${.5-i*.08}" stroke-width="${3-i*.35}"/>`).join('')}</svg>
    <div class="sub" style="margin:0 0 6px">Wednesday, Dec 9 · Gainesville, FL</div><h1>Morning, Sam.<br>Two crews out, one quote to chase.</h1>
-   <div class="qa"><button class="btn vis" data-go="leads">${I.leads.replace('width="22" height="22"','width="18" height="18"')} New lead</button><button class="btn" style="background:#302C23" data-go="sched">${I.cal.replace('width="22" height="22"','width="18" height="18"')} Schedule</button><button class="btn" style="background:#302C23" data-storm>${I.storm.replace('width="22" height="22"','width="18" height="18"')} ${S.storm?'End storm mode':'Storm mode'}</button></div></div>
+   <div class="qa"><button class="btn vis" data-newlead>${I.leads.replace('width="22" height="22"','width="18" height="18"')} New lead</button><button class="btn" style="background:#302C23" data-go="sched">${I.cal.replace('width="22" height="22"','width="18" height="18"')} Schedule</button><button class="btn" style="background:#302C23" data-storm>${I.storm.replace('width="22" height="22"','width="18" height="18"')} ${S.storm?'End storm mode':'Storm mode'}</button></div></div>
   <div class="wx"><div style="display:flex;justify-content:space-between;align-items:center"><b>Field conditions</b><span class="tag t-opt">Live</span></div><div style="display:flex;align-items:baseline;gap:12px"><span class="big">78°</span><span class="sub" style="margin:0">Gusts up to 24 mph after 2 pm</span></div>
    <div class="warn">${I.shield}<div><b>Climbing advisory, Crew A</b><br><span class="sub" style="margin:0">Wind on Tower Rd passes 20 mph at 2 pm. Plan rigging before then.</span></div></div></div>
  </div>
@@ -629,15 +629,22 @@ function vToday(){
 }
 function vLeads(){
  const list=S.storm?[...S.storms.map(s=>({...s,storm:1})),...S.leads].sort((a,b)=>(b.lvl||0)-(a.lvl||0)):S.leads;
- const l=S.leads.find(x=>x.id===S.leadSel)||S.leads[0];
- return `${stepper()}<div class="head"><div><h1>Leads</h1><div class="sub">Web form, calls and texts in one inbox. ${S.storm?'<b style="color:var(--safe2)">Storm triage on: the most dangerous jobs are listed first.</b>':'Turn on storm mode after a storm to triage by hazard.'}</div></div><button class="btn ${S.storm?'safe':'ghost'}" data-storm>${I.storm.replace('width="22" height="22"','width="18" height="18"')} ${S.storm?'Storm mode on':'Storm mode'}</button></div>
+ const l=S.leadNew?null:S.leads.find(x=>x.id===S.leadSel)||S.leads[0];
+ const blank=S.leadNew||!S.leads.length;
+ const newForm=`<div class="card"><h3 style="font-size:20px">New lead</h3><div class="sub" style="margin:2px 0 0">Took a call? Add them here. Leads from the web form land in this inbox on their own.</div>
+   <div class="two"><div><label class="f" for="ln">Client name</label><input class="in" id="ln" autocomplete="off" placeholder="e.g. Maria Lopez"></div><div><label class="f" for="lp">Phone</label><input class="in" id="lp" type="tel" inputmode="tel" autocomplete="off" placeholder="(352) 555-0100"></div></div>
+   <label class="f" for="la">Property</label><input class="in" id="la" autocomplete="off" placeholder="Street address, city, state">
+   <label class="f" for="ls">Source</label><select class="in" id="ls">${['Phone call','Website','Google','Referral','Facebook','Yard sign'].map(x=>`<option>${x}</option>`).join('')}</select>
+   <label class="f" for="lt">What they said</label><textarea class="in" id="lt" rows="3" placeholder="Which trees, what work, anything urgent"></textarea>
+   <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn vis" data-mknew>${I.map.replace('width="22" height="22"','width="18" height="18"')} Start map estimate</button><button class="btn ghost" data-savelead>Save lead</button></div></div>`;
+ return `${stepper()}<div class="head"><div><h1>Leads</h1><div class="sub">Web form, calls and texts in one inbox. ${S.storm?'<b style="color:var(--safe2)">Storm triage on: the most dangerous jobs are listed first.</b>':'Turn on storm mode after a storm to triage by hazard.'}</div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn vis" data-newlead>+ New lead</button><button class="btn ${S.storm?'safe':'ghost'}" data-storm>${I.storm.replace('width="22" height="22"','width="18" height="18"')} ${S.storm?'Storm mode on':'Storm mode'}</button></div></div>
  <div class="split l2">
   <div class="card" style="padding:8px">${list.length?list.map((x,n)=>`<div class="leadrow ${x.lvl>=3?'haz':''}" style="animation-delay:${n*50}ms" ${x.storm?`data-storml="${x.id}"`:`data-lead="${x.id}"`}><div class="ic">${x.lvl>=3?'!':esc(x.name[0])}</div><div style="flex:1"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap"><b>${esc(x.name)}</b>${x.haz?`<span class="tag ${x.lvl>=3?'t-haz':'t-opt'}">${esc(x.haz)}</span>`:`<span class="tag t-draft">${esc(x.src)}</span>`}</div><div class="sub" style="margin:2px 0 0;font-size:13.5px">${esc(x.addr)} · ${esc(x.note)}</div></div></div>`).join(''):'<div class="empty" style="padding:16px">Inbox clear.</div>'}</div>
   ${l?`<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3 style="font-size:20px">${esc(l.name)}</h3><span class="tag t-draft">${esc(l.src)}</span></div>
    <div class="two"><div><label class="f" for="ln">Client name</label><input class="in" id="ln" value="${esc(l.name)}"></div><div><label class="f" for="lp">Phone</label><input class="in" id="lp" value="${esc(l.phone||'')}"></div></div>
    <label class="f" for="la">Property</label><input class="in" id="la" value="${esc(l.addr)}">
    <label class="f" for="lt">What they said</label><textarea class="in" id="lt" rows="3">${esc(l.note)}</textarea>
-   <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn vis" data-mkjob="${l.id}">${I.map.replace('width="22" height="22"','width="18" height="18"')} Start map estimate</button><button class="btn ghost" data-toast="Text sent: 'Hi ${esc(l.name.split(' ')[0])}, it's Sam from Sam's Tree Co. Can I swing by tomorrow at 10?'">${I.send} Text to book a visit</button></div></div>`:'<div class="card empty">Pick a lead.</div>'}
+   <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn vis" data-mkjob="${l.id}">${I.map.replace('width="22" height="22"','width="18" height="18"')} Start map estimate</button><button class="btn ghost" data-toast="Text sent: 'Hi ${esc(l.name.split(' ')[0])}, it's Sam from Sam's Tree Co. Can I swing by tomorrow at 10?'">${I.send} Text to book a visit</button></div></div>`:blank?newForm:'<div class="card empty">Pick a lead.</div>'}
  </div>`;
 }
 function vEst(){
@@ -665,7 +672,7 @@ function treeSheet(i,x,y,preset){
   <div class="two"><div><label class="f" for="tdbh">Trunk diameter, DBH (in)</label><input class="in" id="tdbh" type="number" inputmode="numeric" min="2" max="80" value="${t.dbh}"></div><div><label class="f" for="tht">Height (ft)</label><input class="in" id="tht" type="number" inputmode="numeric" min="5" max="150" value="${t.height}"></div></div>
   <label class="f">Health</label><div class="seg" data-seg="health">${HEALTH.map(h=>`<button class="${h===t.health?'on':''}" data-v="${h}">${h}</button>`).join('')}</div>
   <label class="f">Work</label><div class="seg" data-seg="work">${Object.keys(WORK).map(w=>`<button class="${w===t.work?'on':''}" data-v="${w}">${w}</button>`).join('')}</div>
-  <button class="voice ${t.rec?'rec':''}" data-voice><span class="mic">${I.mic}</span><span style="flex:1"><b>${t.rec?'Listening…':t.note?'Voice note saved':'Talk instead of typing'}</b><br><span class="sub" style="margin:0;font-size:13.5px">${t.rec?'<span class="wave">'+'<i></i>'.repeat(14).replace(/<i><\/i>/g,(m,o)=>`<i style="animation-delay:${(o%7)*70}ms"></i>`)+'</span>':esc(t.note||'Hands full? Talk, and Heartwood writes it down.')}</span></span></button>
+  <button class="voice ${t.rec?'rec':''}" data-voice><span class="mic">${I.mic}</span><span style="flex:1"><b>${t.rec?'Listening…':t.note?'Voice note saved':'Talk instead of typing'}</b><br><span class="sub" style="margin:0;font-size:13.5px">${t.rec?'<span class="wave">'+'<i></i>'.repeat(14).replace(/<i><\/i>/g,(m,o)=>`<i style="animation-delay:${(o%7)*70}ms"></i>`)+'</span>':esc(t.note||'Hands full? Talk, and Rigid writes it down.')}</span></span></button>
   <label class="f">Photos</label><div class="photos">${Array.from({length:t.photos}).map((_,k)=>`<div class="ph" style="background-image:url(${aerOf(j)});background-size:${600+k*120}%;background-position:${Math.round(t.x/12)}% ${Math.round(t.y/7.8)}%"></div>`).join('')}<button class="ph add" data-photo>+ Photo</button></div>
   <div class="swr" data-opt><div><b>Offer as an option</b><div class="sub" style="margin:0;font-size:13.5px">The client can add or skip it when they sign.</div></div><div class="sw ${t.optional?'on':''}"></div></div>
   <div class="total"><span>Price</span><span>${money(t.price)}</span></div><div class="sub" style="font-size:13px">${t.work}: price book rule for ${t.dbh}" DBH${S.storm?' · storm rate ×1.5':''}</div>
@@ -759,7 +766,7 @@ const RD={
  '30d':{lbl:['Mon','Tue','Wed','Thu','Fri','Sat'],rev:[3.2,4.1,2.6,5.0,4.4,1.2]}
 };
 function vReports(){
- const top=`<div class="head"><div><h1>Reports</h1><div class="sub">How the business is doing, in numbers a tree company uses.</div></div><div class="tabs"><button class="${S.rep!=='custom'?'on':''}" data-rtype="overview">Overview</button><button class="${S.rep==='custom'?'on':''}" data-rtype="custom">Custom reports</button></div></div>`;
+ const top=`<div class="head"><div><h1>Reports</h1><div class="sub">How the business is doing, in numbers an arborist business uses.</div></div><div class="tabs"><button class="${S.rep!=='custom'?'on':''}" data-rtype="overview">Overview</button><button class="${S.rep==='custom'?'on':''}" data-rtype="custom">Custom reports</button></div></div>`;
  if(S.rep==='custom')return top+vBuilder();
  const d=RD[S.rTab];const mx=Math.max(...d.rev);const sum=d.rev.reduce((a,b)=>a+b,0);
  const src=[['Website',41,'v'],['Referral',58,''],['Google',33,''],['Storm calls',72,'s'],['Repeat client',81,'']];
@@ -845,7 +852,7 @@ const FEATS=[
  {k:'storm',only:1,t:'Storm mode',i:'storm',d:'After a storm, calls flood in. Storm mode lists the most dangerous jobs first (on a house, a road or a power line) and applies your storm rate.',s:['Turn on Storm mode from Today or Leads','Work the red list first','Quotes use the storm rate'],go:'leads'},
  {k:'safe',only:1,t:'Safety briefing before every job',i:'shield',d:'Crews check power lines, drop zone, traffic, PPE and rescue plan before starting. Each briefing is logged with time and place.',s:['Schedule a job','Open the Crew app','Complete the briefing to start'],go:'crew'},
  {k:'opt',t:'Client-chosen options',i:'loop',d:'Mark any line as optional. The client toggles options on their phone and the total updates, so you sell more without haggling.',s:['In a tree, turn on Offer as an option','Send the proposal','Open as client and toggle it'],go:'prop'},
- {k:'pass',t:'Tree passport',i:'tree',d:'Every tree you map stays on the property with its history and photos. Heartwood reminds you, and the client, when it needs work again.',s:['Map trees once','See work coming due in Reports','Reminders go out automatically'],go:'reports'},
+ {k:'pass',t:'Tree passport',i:'tree',d:'Every tree you map stays on the property with its history and photos. Rigid reminds you, and the client, when it needs work again.',s:['Map trees once','See work coming due in Reports','Reminders go out automatically'],go:'reports'},
  {k:'voice',t:'Voice notes',i:'mic',d:'Talk instead of typing in the yard. Your words become the note on the tree and in the proposal.',s:['Open a tree','Tap Talk instead of typing'],go:'est'},
  {k:'prop',t:'Map proposals and e-sign',i:'doc',d:'A clean proposal with the tree map, sent by text and email. Clients sign with a finger, no login.',s:['Build an estimate','Send to client','Client signs on their phone'],go:'prop'},
  {k:'sched',t:'Crew schedule',i:'cal',d:'Drag won jobs onto crews and days. Capacity bars warn before you overbook a crew.',s:['Open Schedule','Drag a job onto a slot'],go:'sched'},
@@ -856,13 +863,13 @@ function vGuide(){
  const q=(S.gq||'').toLowerCase();const fs=FEATS.filter(f=>!q||(f.t+' '+f.d).toLowerCase().includes(q));
  const nodes=[['Lead',130,70],['Map estimate',330,40],['Proposal',500,110],['Schedule',500,250],['Crew work',330,320],['Get paid',130,280]];
  return `<div class="ghero"><div><div class="sub" style="margin:0 0 8px">Guide</div><h1>One loop, from the first call to money in the bank.</h1><p class="sub">Each step hands off to the next, so nothing is typed twice. Tap a feature below to try it in the demo.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn vis" data-go="leads">Start the tour</button><button class="btn" style="background:#302C23" data-jump="faq">Questions</button></div></div>
-  <svg class="loop" viewBox="0 -34 620 420" role="img" aria-label="The Heartwood loop: lead, map estimate, proposal, schedule, crew work, get paid">
+  <svg class="loop" viewBox="0 -34 620 420" role="img" aria-label="The Rigid loop: lead, map estimate, proposal, schedule, crew work, get paid">
    <path id="lp" d="M130 70 C230 20 260 30 330 40 S470 60 500 110 S540 210 500 250 S420 330 330 320 S190 330 130 280 S60 120 130 70Z" fill="none" stroke="#3A362B" stroke-width="3" stroke-dasharray="6 8"/>
    <circle r="9" fill="#D4EE3A"><animateMotion dur="7s" repeatCount="indefinite" rotate="auto"><mpath href="#lp"/></animateMotion></circle>
    <circle r="6" fill="#FF6B3D"><animateMotion dur="7s" begin="-3.5s" repeatCount="indefinite"><mpath href="#lp"/></animateMotion></circle>
    ${nodes.map(([n,x,y],i)=>`<g><circle cx="${x}" cy="${y}" r="30" fill="${i===4?'#D4EE3A':'#232019'}" stroke="#D4EE3A" stroke-width="2"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" fill="${i===4?'#17150F':'#D4EE3A'}">${i+1}</text><text x="${x}" y="${y+(y>200?54:-42)}" text-anchor="middle" font-size="15" fill="#EFEADC">${n}</text></g>`).join('')}
   </svg></div>
- <div class="head"><div><h2 style="font-size:24px">Features</h2><div class="sub">Highlighted cards are where Heartwood is built to stand out from other tree software.</div></div><label class="search" style="max-width:320px;display:flex">${I.search}<input id="gq" placeholder="Search the guide" value="${esc(S.gq||'')}" aria-label="Search the guide"></label></div>
+ <div class="head"><div><h2 style="font-size:24px">Features</h2><div class="sub">Highlighted cards are where Rigid is built to stand out from other arborist software.</div></div><label class="search" style="max-width:320px;display:flex">${I.search}<input id="gq" placeholder="Search the guide" value="${esc(S.gq||'')}" aria-label="Search the guide"></label></div>
  <div class="fgrid">${fs.map((f,n)=>`<div class="card feat ${f.only?'only':''}" style="animation-delay:${n*45}ms"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="fi">${I[f.i]}</div>${f.only?'<span class="tag t-ai only-tag">Differentiator</span>':''}</div><h3>${f.t}</h3><p>${f.d}</p><ol class="steps">${f.s.map(x=>`<li>${x}</li>`).join('')}</ol><button class="btn ${f.only?'vis':'ghost'} sm go" data-try="${f.go}">Try it →</button></div>`).join('')||'<div class="empty">No features match.</div>'}</div>
  <h2 style="font-size:24px;margin:30px 0 14px" id="faq">Questions</h2>
  ${[['Does it work with no signal?','Yes. Estimates and crew work orders save on the phone first and sync when signal comes back. The banner at the top of the crew app shows how many changes are waiting.'],['Do my crews need their own logins?','Every plan has a flat monthly price with crew logins included, so you never pay per climber.'],['Can clients sign without an app?','Yes. They get a text and email link, review the map and items, choose options and sign with a finger.'],['How accurate is the AI tree finder?','It is a head start, not a replacement for your eyes. It suggests species and size from the canopy; you confirm or change each tree on site.'],['Does it work with QuickBooks?','Yes. Clients, invoices and payments sync to QuickBooks Online.'],['Is my data safe?','Each company\'s data is kept separate, cards are handled by Stripe, and everything is backed up daily on Google Cloud.']].map(([q,a])=>`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}`;
@@ -892,6 +899,12 @@ let sigInk=false;
 function initSig(){const c=document.getElementById('sig');if(!c)return;sigInk=false;const r=c.getBoundingClientRect();c.width=r.width*2;c.height=r.height*2;const x=c.getContext('2d');x.scale(2,2);x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#17150F';let d=false;const p=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
  c.onpointerdown=e=>{d=true;try{c.setPointerCapture(e.pointerId)}catch(_){}const[a,b]=p(e);x.beginPath();x.moveTo(a,b)};c.onpointermove=e=>{if(!d)return;const[a,b]=p(e);x.lineTo(a,b);x.stroke();sigInk=true};c.onpointerup=c.onpointercancel=()=>d=false}
 function place(id,slot){const[c,d]=slot.split('|');const j=S.jobs.find(x=>x.id===id);if(!j)return;j.crew=c;j.day=+d;j.status='scheduled';if(!j.trees.length)j.fixed=true;S.sel=null;S.cur=id;save();render();toast(`${j.client}: ${CREWS.find(x=>x.id===c).name}, ${DAYS[+d]}`)}
+function addLead(){
+ const v=k=>((document.getElementById(k)||{}).value||'').trim(),name=v('ln'),phone=v('lp'),addr=v('la'),note=v('lt'),src=v('ls')||'Phone call';
+ if(!name||!addr){toast(!name?'Add the client name':'Add the property address');document.getElementById(!name?'ln':'la').focus();return null}
+ const digits=x=>(x||'').replace(/\D/g,'').slice(-10),dup=phone&&[...S.leads,...S.jobs].find(x=>x.phone&&digits(x.phone)===digits(phone));
+ const id='L'+Date.now().toString(36);S.leads.unshift({id,name,phone,addr,note,src,haz:'',lvl:0});S.leadSel=id;S.leadNew=false;save();render();
+ toast(dup?`Lead saved. Same phone as ${dup.name || dup.client}: check it's not a duplicate.`:'Lead saved');return id}
 function mkJob(lid){const l=S.leads.find(x=>x.id===lid);const n=(document.getElementById('ln')||{}).value||l.name,a=(document.getElementById('la')||{}).value||l.addr;const id='J-'+(1043+S.jobs.filter(j=>!j.fixed&&j.trees).length);S.jobs.unshift({id,client:n.trim(),addr:a.trim(),status:'draft',total:0,trees:[]});S.fq=a.trim();S.leads=S.leads.filter(x=>x.id!==lid);S.cur=id;S.ai=null;S.zoom=1;S.zc=null;go('est');toast('Estimate started. Try Find trees with AI.')}
 
 // ---------- events ----------
@@ -908,9 +921,11 @@ document.addEventListener('click',e=>{
  const ts=t.closest('[data-toast]');if(ts){toast(ts.dataset.toast);return}
  if(t.closest('[data-storm]')){S.storm=!S.storm;save();render();toast(S.storm?'Storm mode on: hazards first, storm rate applied':'Storm mode off');return}
  const o=t.closest('[data-open]');if(o){S.cur=o.dataset.open;const j=job();go(j.status==='draft'?'est':j.status==='scheduled'?'crew':['done','paid'].includes(j.status)?'inv':j.status==='approved'?'sched':'prop',{clientView:false});return}
- const ld=t.closest('[data-lead]');if(ld){S.leadSel=ld.dataset.lead;if(S.view!=='leads')go('leads');else render();return}
+ const ld=t.closest('[data-lead]');if(ld){S.leadSel=ld.dataset.lead;S.leadNew=false;if(S.view!=='leads')go('leads');else render();return}
  if(t.closest('[data-storml]')){toast('Storm lead: dispatch the nearest crew from the map (in the full product)');return}
  const mk=t.closest('[data-mkjob]');if(mk){mkJob(mk.dataset.mkjob);return}
+ if(t.closest('[data-newlead]')){S.leadNew=true;go('leads');setTimeout(()=>{const f=document.getElementById('ln');if(f)f.focus()},350);return}
+ const nl=t.closest('[data-savelead],[data-mknew]');if(nl){const id=addLead();if(id&&nl.hasAttribute('data-mknew'))mkJob(id);return}
  if(t.closest('[data-ai]')){runAI();return}
  const ta=t.closest('[data-try-addr]');if(ta){const f=document.getElementById('fq');if(f)f.value=ta.dataset.tryAddr;findAddr(ta.dataset.tryAddr);return}
  if(t.closest('[data-capture]')){capture();return}
@@ -960,5 +975,6 @@ document.addEventListener('drop',e=>{const s=e.target.closest&&e.target.closest(
 render(true);
 }
 </script>
+__SURVEY__
 </body>
 </html>

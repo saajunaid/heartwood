@@ -1,4 +1,4 @@
-# Heartwood
+# Rigid
 
 Field-first business software for small US tree care companies: estimate on a real aerial map, work offline in the canopy, get paid on site.
 
@@ -22,10 +22,20 @@ Live at **https://saajunaid.github.io/heartwood/** once GitHub Pages is on (Sett
 - Everything else (proposals, schedule, crew app, invoices, reports) runs on sample data in the browser. Nothing is sent to a server except the address search (OpenStreetMap Nominatim) and imagery requests (USGS).
 - **Use the demo property** works with no network.
 
+## Test-user pre-survey
+
+Send test users **https://saajunaid.github.io/heartwood/?beta**. They answer a 6-minute survey about their current tools, then see what to try and go into the demo. The plain link (no `?beta`) skips the survey, for investor meetings. Add `?survey` to show it again in a browser that already answered.
+
+Answers go to a Google Sheet through a small Apps Script web app:
+1. Follow the setup steps at the top of `demo-src/survey-to-sheet.gs`.
+2. Paste the web app URL into `SURVEY_ENDPOINT` in `demo-src/survey.html`, then run `python demo-src/build.py`.
+
+Until the URL is set, answers wait in each tester's browser and are sent on their next visit after it's set. Answers given with no signal are sent when the phone reconnects.
+
 Edit the demo: change `demo-src/template.html`, then run `python demo-src/build.py`.
 
 ## Related (outside the repo)
 
-- Investor deck: Claude artifact "Heartwood — Investor Deck". Download it as PowerPoint or PDF from the artifact page.
+- Investor deck: Claude artifact "Rigid — Investor Deck". Download it as PowerPoint or PDF from the artifact page.
 
-Heartwood is a working name; trademark search pending.
+Rigid (formerly Heartwood) is a working name; trademark search pending. The repo and the demo URL still say `heartwood`.
