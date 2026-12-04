@@ -1,0 +1,145 @@
+<!-- Pre-test survey. build.py inlines this file into the demo where template.html says __SURVEY__.
+     Shown only on the test-user link (?beta), once per browser, before the app.
+     Answers are POSTed to SURVEY_ENDPOINT (a Google Apps Script web app that appends a row to a
+     Google Sheet: see survey-to-sheet.gs). With no endpoint, or no signal, answers wait in this
+     browser and are sent on the next visit. -->
+<style>
+.sv{position:fixed;inset:0;z-index:200;background:var(--paper);overflow:auto;-webkit-overflow-scrolling:touch}
+.sv-in{max-width:720px;margin:0 auto;padding:28px 20px 80px}
+.sv-top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.sv-top b{font-family:var(--disp);font-size:20px}
+.sv h1{font-family:var(--disp);font-size:clamp(26px,6vw,38px);line-height:1.08;margin:6px 0 10px}
+.sv h2{font-family:var(--disp);font-size:19px;margin:0 0 4px}
+.sv .card{margin-top:16px}
+.sv-q{margin-top:18px}
+.sv-q>label,.sv-q>.sv-l{display:block;font-weight:600;margin-bottom:8px}
+.sv-q small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+.sv-req{color:var(--safe2)}
+.sv-ch{display:flex;flex-wrap:wrap;gap:8px}
+.sv-ch label{position:relative}
+.sv-ch input{position:absolute;opacity:0;width:1px;height:1px}
+.sv-ch span{display:inline-flex;align-items:center;min-height:42px;padding:9px 13px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14.5px;cursor:pointer;transition:all .15s}
+.sv-ch input:checked+span{background:var(--bark);color:#fff;border-color:var(--bark)}
+.sv-ch input:focus-visible+span{outline:3px solid var(--vis2);outline-offset:2px}
+.sv-scale span{min-width:44px;justify-content:center}
+.sv-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:6px}
+.sv textarea.in{min-height:84px;resize:vertical}
+.sv-bar{position:sticky;top:0;z-index:2;height:6px;background:var(--paper2);border-radius:6px;overflow:hidden;margin:-8px 0 14px}
+.sv-bar i{display:block;height:100%;width:0;background:var(--leaf);transition:width .3s}
+.sv-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.sv-err{color:var(--safe2);font-weight:600;margin-top:12px;min-height:1em}
+.sv-done li{margin:8px 0}
+.sv-foot{font-size:13px;color:var(--muted);margin-top:14px}
+@media(max-width:560px){.sv .two{grid-template-columns:1fr}}
+</style>
+<script>
+(function(){
+const SURVEY_ENDPOINT=''; // TODO: paste the Google Apps Script web app URL (see demo-src/survey-to-sheet.gs)
+const DONE='rigid-presurvey-done',QUEUE='rigid-presurvey-queue';
+const qs=new URLSearchParams(location.search);
+const wanted=qs.has('beta')||qs.has('survey');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+async function flush(){
+ if(!SURVEY_ENDPOINT)return;
+ const q=store.get(QUEUE,[]);if(!q.length)return;
+ const left=[];
+ for(const r of q){try{await fetch(SURVEY_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(r)})}catch(e){left.push(r)}}
+ store.set(QUEUE,left);
+}
+window.addEventListener('online',flush);
+flush();
+if(!wanted||(store.get(DONE,false)&&!qs.has('survey')))return;
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chips=(name,opts,multi)=>`<div class="sv-ch">${opts.map(o=>`<label><input type="${multi?'checkbox':'radio'}" name="${name}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>`;
+const scale=(name,lo,hi,from,to)=>`<div class="sv-ch sv-scale">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(n=>`<label><input type="radio" name="${name}" value="${n}"><span>${n}</span></label>`).join('')}</div><div class="sv-ends"><span>${esc(from)}</span><span>${esc(to)}</span></div>`;
+const q=(label,body,req,hint)=>`<div class="sv-q"><div class="sv-l">${esc(label)}${req?' <span class="sv-req" aria-hidden="true">*</span>':''}${hint?`<small>${esc(hint)}</small>`:''}</div>${body}</div>`;
+const txt=(name,ph,req)=>`<textarea class="in" name="${name}" placeholder="${esc(ph||'')}" ${req?'required':''}></textarea>`;
+const line=(name,ph,type)=>`<input class="in" name="${name}" type="${type||'text'}" placeholder="${esc(ph||'')}" autocomplete="off">`;
+const REQUIRED=['role','size','tools','tool_name','cant_live_without','dislikes','switch_trigger','must_work'];
+
+const html=`<div class="sv" id="sv" role="dialog" aria-modal="true" aria-labelledby="sv-h"><div class="sv-in">
+ <div class="sv-top"><div class="mark">${window.RIGID_LOGO||''}</div><b>Rigid</b></div>
+ <div class="sub" style="margin:0">Before you try the app · about 6 minutes</div>
+ <h1 id="sv-h">Tell us how you run jobs today.</h1>
+ <p class="sub">We're building Rigid for arborists and their crews. Your answers shape what we build first. Then you'll try the app: it runs on sample data, so you can't break anything.</p>
+ <form id="svf" novalidate>
+ <div class="sv-bar" aria-hidden="true"><i id="svbar"></i></div>
+ <div class="card"><h2>About you and your business</h2>
+  ${q('What do you do?',chips('role',['Owner / estimator','Office / admin','Crew lead / foreman','Climber / groundie','Consulting arborist','Other']),1)}
+  ${q('How many people work in the business, including you?',chips('size',['Just me','2–5','6–15','16–50','51+']),1)}
+  ${q('What work do you do?',chips('work_mix',['Residential','Commercial / HOA','Municipal / utility','Storm work','Plant health care','Land clearing'],1),0,'Pick all that apply')}
+  ${q('Which state do you mostly work in?',line('state','e.g. Florida'))}
+ </div>
+ <div class="card"><h2>Your current tools</h2>
+  ${q('What do you use today to run jobs?',chips('tools',['ArborNote','SingleOps / Granum','Arborgold','Jobber','Housecall Pro','ServiceTitan','QuickBooks only','Spreadsheets','Paper / whiteboard','Texts and phone','Other'],1),1,'Pick all that apply')}
+  ${q('What is the name of your main tool?',line('tool_name','e.g. ArborNote, or "paper and QuickBooks"'),1)}
+  ${q('How long have you used it?',chips('tool_years',['Under 1 year','1–3 years','3–5 years','5+ years']))}
+  ${q('Roughly what does it cost per month, all users included?',chips('tool_cost',['Nothing','Under $50','$50–150','$150–400','$400+','Not sure']))}
+  ${q('Which features could you not live without?',txt('cant_live_without','The things you\'d refuse to give up',1),1)}
+  ${q('What don\'t you like about it?',txt('dislikes','Slow, clunky, missing on the phone, costs too much…',1),1)}
+  ${q('What is missing from it?',txt('missing','Things you wish it did'))}
+  ${q('Think of the last estimate you gave. How did you do it, start to finish?',txt('last_estimate','Where you were, what you used, how long it took, how the client got it'),0,'Real examples help us more than wish lists')}
+  ${q('In the last month, has a job gone wrong because of your tools?',txt('last_failure','e.g. lost notes, wrong address, double-booked crew, invoice never sent'))}
+  ${q('How happy are you with your current setup?',scale('satisfaction',1,5,'Very unhappy','Very happy'))}
+ </div>
+ <div class="card"><h2>A new tool</h2>
+  ${q('What is the one thing that would make you move to a new tool?',txt('switch_trigger','',1),1)}
+  ${q('What must work without fail, every time?',chips('must_work',['Estimates on my phone','Works with no signal','Satellite map of the property','Client signs on their phone','Scheduling crews','Crew app with work orders','Photos before / after','Invoices and card payments','QuickBooks sync','Reports'],1),1,'Pick up to 5')}
+  ${q('What should it do better than what you use now?',txt('do_better',''))}
+  ${q('What do you expect from a new tool in the first month?',txt('expectations','e.g. my crew uses it without training, my price list is set up for me'))}
+  ${q('What would stop you switching?',chips('barriers',['Moving my data','Training my crew','Price','Locked into a contract','No time to set it up','My crew won\'t use it','Nothing'],1),0,'Pick all that apply')}
+  ${q('What would you pay per month for a tool that did all this well?',chips('price_wtp',['Under $50','$50–100','$100–200','$200–400','$400+','Depends']))}
+  ${q('What phone does your crew carry in the field?',chips('device',['iPhone','Android','Mix of both','Tablet']))}
+  ${q('How often do you lose signal on jobs?',chips('signal',['Most days','Weekly','Rarely','Never']))}
+ </div>
+ <div class="card"><h2>Staying in touch (optional)</h2>
+  <div class="two">${q('Name',line('name','First name is fine'))}${q('Email or phone',line('contact','So we can follow up'))}</div>
+  ${q('Can we call you for a 20-minute follow-up?',chips('followup',['Yes','No']))}
+  <div class="sv-hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+  <p class="sv-foot">We use your answers only to build Rigid. Your name and contact stay private and are never sold or shared.</p>
+ </div>
+ <div class="sv-err" id="sverr" role="alert"></div>
+ <button class="btn vis" type="submit" style="width:100%;margin-top:10px;min-height:52px;font-size:16px">Send answers and try Rigid →</button>
+ </form>
+</div></div>`;
+
+document.body.insertAdjacentHTML('beforeend',html);
+const f=document.getElementById('svf'),bar=document.getElementById('svbar'),err=document.getElementById('sverr');
+document.documentElement.style.overflow='hidden';
+const answers=()=>{const o={};const fd=new FormData(f);for(const[k,v]of fd.entries()){const val=String(v).trim();if(!val)continue;if(o[k]!==undefined)o[k]=[].concat(o[k],val);else o[k]=val}
+ f.querySelectorAll('input[type=checkbox]').forEach(c=>{if(o[c.name]!==undefined&&!Array.isArray(o[c.name]))o[c.name]=[o[c.name]]});return o};
+const progress=()=>{const a=answers();const n=REQUIRED.filter(k=>a[k]!==undefined).length;bar.style.width=Math.round(n/REQUIRED.length*100)+'%'};
+f.addEventListener('input',progress);f.addEventListener('change',e=>{
+ if(e.target.name==='must_work'){const on=f.querySelectorAll('input[name=must_work]:checked');if(on.length>5){e.target.checked=false;err.textContent='Pick up to 5 must-haves.'}else err.textContent=''}
+ progress()});
+f.addEventListener('submit',e=>{
+ e.preventDefault();e.stopPropagation();
+ const a=answers();
+ if(a.website)return; // bot
+ const miss=REQUIRED.filter(k=>a[k]===undefined);
+ if(miss.length){const el=f.querySelector(`[name="${miss[0]}"]`);const box=el&&el.closest('.sv-q');err.textContent=`Please answer the ${miss.length} question${miss.length>1?'s':''} marked *.`;if(box){box.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{(box.querySelector('textarea,input[type=text]')||el).focus({preventScroll:true})},400)}return}
+ const rec={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)),submitted_at:new Date().toISOString(),survey:'pre-test-v1',user_agent:navigator.userAgent,screen:`${screen.width}x${screen.height}`,answers:a};
+ const q=store.get(QUEUE,[]);q.push(rec);store.set(QUEUE,q);store.set(DONE,true);flush();
+ thanks();
+});
+function thanks(){
+ const sv=document.getElementById('sv');
+ sv.querySelector('.sv-in').innerHTML=`<div class="sv-top"><div class="mark">${window.RIGID_LOGO||''}</div><b>Rigid</b></div>
+ <h1>Thank you. Now try to break it.</h1>
+ <div class="card sv-done"><h2>Things to try</h2><ol>
+  <li><b>Add a lead</b> from a call you took this week.</li>
+  <li><b>Build an estimate</b> on a real address: find the property, tap <b>Find trees with AI</b>, then fix what it got wrong.</li>
+  <li><b>Send the proposal</b> and sign it as the client.</li>
+  <li><b>Schedule the job</b> onto a crew.</li>
+  <li>Open the <b>crew app</b>, turn on airplane mode, and complete the job.</li>
+  <li><b>Take payment</b> on the invoice.</li></ol>
+  <p class="sub">Everything is sample data on your phone. <b>Reset demo</b> at the top starts again.</p></div>
+ <button class="btn vis" type="button" id="svgo" style="width:100%;margin-top:16px;min-height:52px;font-size:16px">Start testing Rigid →</button>`;
+ sv.scrollTop=0;
+ document.getElementById('svgo').addEventListener('click',()=>{sv.remove();document.documentElement.style.overflow=''});
+}
+progress();
+})();
+</script>
